@@ -6,7 +6,7 @@ A free, MIT-licensed Windows 11 Dock and top-edge Island. This independent fork 
 
 ## R7 interface
 
-The examples use synthetic windows and icons. They illustrate the layout and visual effect; Windows' actual backdrop depends on what is behind the app and your transparency settings.
+The Dock and top strip are rendered off-screen on Windows from R7, using a synthetic backdrop and demo icons. The expanded tools image is an illustration. None of the images capture a personal desktop.
 
 **Dock**
 
