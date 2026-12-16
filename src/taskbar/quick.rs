@@ -3,6 +3,7 @@
 //! Win+A opens the panel with the keyboard, so a click anywhere else closes
 //! it, as with Windows' own taskbar; a second press of the battery closes it.
 
+use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::VK_LWIN;
 use windows::Win32::UI::WindowsAndMessaging::{GetClassNameW, GetForegroundWindow};
 
@@ -16,8 +17,12 @@ const CLASS: &str = "ControlCenterWindow";
 /// Whether Windows' panel is open; looked at when the battery is pressed.
 /// It has the keyboard while open, and closes when it loses it.
 pub fn is_open() -> bool {
+    is_panel(unsafe { GetForegroundWindow() })
+}
+
+pub(super) fn is_panel(hwnd: HWND) -> bool {
     let mut buf = [0u16; 64];
-    let n = unsafe { GetClassNameW(GetForegroundWindow(), &mut buf) };
+    let n = unsafe { GetClassNameW(hwnd, &mut buf) };
     n > 0 && is_panel_class(&String::from_utf16_lossy(&buf[..n as usize]))
 }
 

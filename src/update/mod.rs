@@ -1,7 +1,6 @@
-//! Updates from the project's releases on GitHub: looked for every ten
-//! minutes, fetched, and put in place when the user says so. Nothing is run
-//! that isn't signed with the project's own key. The copy from the Microsoft
-//! Store does none of this: the Store updates it.
+//! Update support. The Lite build has no configured update feed: it never
+//! polls or stages the original PixelPerch installer. The manual button opens
+//! this fork's releases when no feed is configured.
 
 pub mod offer;
 
@@ -20,15 +19,13 @@ use crate::store::STORE;
 use crate::window::tray::TrayCommand;
 use offer::{Found, Offer};
 
-pub const PAGE: &str = "https://github.com/Rover1218/PixelPerch";
+pub const PAGE: &str = "https://github.com/BohaoFU/PixelPerch-Lite";
+const RELEASES: &str = "https://github.com/BohaoFU/PixelPerch-Lite/releases";
 /// Where people can support the project with a coffee or a monthly amount.
 pub const SPONSOR: &str = "https://github.com/sponsors/Rover1218";
-/// Where the newest release keeps its files. Set while building to try
-/// updates without GitHub.
-const FEED: &str = match option_env!("PIXELPERCH_FEED") {
-    Some(f) => f,
-    None => "https://github.com/Rover1218/PixelPerch/releases/latest/download/",
-};
+/// Explicit opt-in for builds with a verified compatible feed.
+const FEED: Option<&str> = option_env!("PIXELPERCH_FEED");
+pub const HAS_FEED: bool = FEED.is_some();
 const SETUP: &str = "PixelPerch-Setup.exe";
 const EVERY: Duration = Duration::from_secs(10 * 60);
 /// After signing in, the network takes a moment.
@@ -58,7 +55,7 @@ fn folder() -> PathBuf {
 
 /// UI thread: starts looking, or only when asked to (`by_itself` off).
 pub fn sync(by_itself: bool, tx: &EventSender) {
-    if STORE {
+    if STORE || !HAS_FEED {
         return;
     }
     TO_APP.set(Some(tx.clone()));
@@ -83,6 +80,9 @@ pub fn status() -> Status {
 pub fn check_now() {
     if STORE {
         return crate::controls::system::open("ms-windows-store://downloadsandupdates");
+    }
+    if !HAS_FEED {
+        return crate::controls::system::open(RELEASES);
     }
     let sent = THREAD.with_borrow(|t| t.as_ref().is_some_and(|(_, ask)| ask.send(()).is_ok()));
     if sent && !matches!(status(), Status::Ready(_)) {
@@ -140,8 +140,9 @@ fn fetched(offer: &Offer) -> Option<Vec<u8>> {
 
 /// Looks at the newest release, and fetches its setup if it is newer.
 fn look(ready: &Option<Offer>) -> Result<Status, String> {
+    let feed = FEED.ok_or("no update feed configured")?;
     let net = Net::new().map_err(|e| e.to_string())?;
-    let json = net.json(&format!("{FEED}update.json")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
+    let json = net.json(&format!("{feed}update.json")).map_err(|e| e.to_string())?.ok_or("no release to be found")?;
     let offer = match offer::read(json, offer::current()) {
         Found::Latest => return Ok(Status::Latest),
         Found::Refused => return Err("the release isn't signed by the project".into()),
@@ -150,7 +151,7 @@ fn look(ready: &Option<Offer>) -> Result<Status, String> {
     if ready.as_ref() == Some(&offer) && fetched(&offer).is_some() {
         return Ok(Status::Ready(offer));
     }
-    let file = net.bytes(&format!("{FEED}{SETUP}")).map_err(|e| e.to_string())?.ok_or("the release has no setup")?;
+    let file = net.bytes(&format!("{feed}{SETUP}")).map_err(|e| e.to_string())?.ok_or("the release has no setup")?;
     if !offer.matches(&file) {
         return Err("the setup isn't the one the release speaks of".into());
     }
@@ -161,6 +162,9 @@ fn look(ready: &Option<Offer>) -> Result<Status, String> {
 /// Starts the fetched setup; it waits for this program to end, takes its
 /// place and starts it again.
 pub fn install() -> Result<(), String> {
+    if !HAS_FEED {
+        return Err(tr("There is no update").into());
+    }
     let Status::Ready(offer) = status() else { return Err(tr("There is no update").into()) };
     // Once more: it has been lying there.
     let Some(file) = fetched(&offer) else {

@@ -21,7 +21,6 @@ Battery opens	Щелчок по батарее открывает
 Behaviour	Поведение
 Black	Черная
 Bluetooth	Bluetooth
-Bluetooth devices	Устройства Bluetooth
 Bluetooth is off	Bluetooth выключен
 Bottom	Снизу
 Brightness	Яркость
@@ -41,15 +40,11 @@ Clicking an item also pastes it where you were typing	Щелчок по элем
 Clipboard	Буфер обмена
 Clipboard history	Журнал буфера обмена
 Clipboard history, screenshots and wallpapers	Журнал буфера обмена, снимки экрана и обои
-Clock	Часы
-Clock on the dock	Часы в доке
 Close	Закрыть
 Close after leaving	Закрывать после ухода указателя
 Close all windows	Закрыть все окна
 Close window	Закрыть окно
 Closed corners	Углы в закрытом виде
-Closed height	Высота в закрытом виде
-Closed width	Ширина в закрытом виде
 Color filters	Цветовые фильтры
 Colours of the island	Цвета острова
 Connect	Подключиться
@@ -74,7 +69,6 @@ Drop files here	Перетащите файлы сюда
 Drop pictures, videos or documents here	Перетащите сюда изображения, видео или документы
 Duplicate	Повторяющийся
 Dynamic Island and dock	Динамический остров и док
-Empty pill	Пустая капсула
 Energy saver	Экономия энергии
 Every screen	Все экраны
 Extend	Расширить
@@ -104,11 +98,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	Зажмите и перетащите
 How fast the dock moves	Как быстро движется док
 How large the app icons are	Размер значков приложений
-How long the pointer rests before it opens	Сколько держать указатель до открытия
-How long volume, caps lock… popups stay	Сколько видны окна громкости, Caps Lock…
 How quickly the island opens and closes	Как быстро остров открывается и закрывается
 How thick the dock is	Толщина дока
-How thick the line is over maximised windows	Толщина линии над развернутыми окнами
 Icon size	Размер значков
 Icon zoom	Увеличение значков
 Icons grow under the pointer	Значки увеличиваются под указателем
@@ -130,7 +121,6 @@ Its settings and history are gone too.	Его параметры и журнал
 Its settings are kept for the next time.	Его параметры сохранены на будущее.
 Keep on the shelf	Оставить на полке
 Keep password copies	Сохранять скопированные пароли
-Keep pill	Оставить капсулу
 Keep what you copy	Сохранять скопированное
 Kept in the Tools tab	Сохранено на вкладке «Инструменты»
 Language	Язык
@@ -153,7 +143,6 @@ Make them… (one PDF for all)	Преобразовать в… (один PDF д
 Microphone	Микрофон
 Microphone in use	Микрофон используется
 Microphone is muted	Микрофон выключен
-Microphone mute	Отключение микрофона
 Microphone on the dock	Микрофон в доке
 Mobile hotspot	Мобильный хот-спот
 Mobile hotspot isn't available on this connection	Мобильный хот-спот недоступен для этого подключения
@@ -206,7 +195,6 @@ Only that screen's	Только этого экрана
 Opacity	Непрозрачность
 Open	Открыть
 Open PixelPerch when you sign in	Открывать PixelPerch при входе в систему
-Open after hovering	Открывать после наведения
 Open config file	Открыть файл конфигурации
 Open corners	Углы в открытом виде
 Open data folder	Открыть папку данных
@@ -232,8 +220,6 @@ PixelPerch isn't in that folder any more	PixelPerch больше нет в эт�
 PixelPerch needs Windows 11.	Для PixelPerch нужна Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings	Элементы управления PixelPerch на острове или быстрые параметры Windows
 PixelPerch's own dock	Собственный док PixelPerch
-Popup time	Время показа окон
-Popups	Всплывающие окна
 Project	Проецирование
 Project page	Страница проекта
 Push the pointer against the edge to bring the dock back	Подведите указатель к краю, чтобы вернуть док
@@ -272,12 +258,10 @@ Show it	Показать
 Show notch	Показать вырез
 Show tray icon	Показывать значок в трее
 Shows when it's muted or in use; a click opens its settings	Виден, когда микрофон отключён или занят. Щелчок открывает параметры микрофона
-Shrink to a thin line so it never covers tabs	Сжимать в тонкую линию, чтобы не закрывать вкладки
 Side	Сторона
 Size	Размер
 Solid when closed	Непрозрачный в закрытом виде
 Some files are still in use: {}	Некоторые файлы еще используются: {}
-Sound	Звук
 Sound output	Вывод звука
 Space between an island dock and the screen edge	Расстояние между доком-островом и краем экрана
 Speakers	Динамики
@@ -304,7 +288,6 @@ That kind of file can't be converted	Файлы такого типа нельз
 That picture couldn't be written	Не удалось записать изображение
 The dock sits in the middle of this edge	Док располагается посередине этого края
 The last ones show here	Здесь появятся последние снимки экрана
-The notch already shows the time when nothing is playing	Вырез и так показывает время, когда ничего не играет
 The shelf is full	Полка заполнена
 The update couldn't be put in place. Nothing has changed.	Не удалось установить обновление. Ничего не изменилось.
 The update is being fetched again	Обновление загружается повторно
@@ -316,7 +299,6 @@ Then go to another folder or app and drag them out again	Затем перейд
 There is no room for the pictures	Недостаточно места для изображений
 There is no room to work in	Не удалось создать временную папку
 There is no update	Обновлений нет
-Thin line	Тонкая линия
 Thin line thickness	Толщина тонкой линии
 This file can't be made into that format	Этот файл нельзя преобразовать в этот формат
 This file can't be read: {}	Не удается прочитать этот файл: {}
@@ -349,10 +331,7 @@ Voice access	Голосовой доступ
 Volume	Громкость
 Wait for this one first	Сначала дождитесь завершения этого
 Wallpaper	Обои
-What drops down from the island	Что выпадает из острова
-What the closed island shows	Что показывает закрытый остров
 What you copy, kept for later	Скопированное, сохраненное на потом
-When closed	В закрытом виде
 Where PixelPerch goes	Куда установить PixelPerch
 Where things are kept, and the version	Где хранятся данные, и версия
 Which monitor shows the island	На каком мониторе показывать остров
@@ -424,8 +403,6 @@ Network on the dock	Сеть в доке
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi или кабель. Щёлкните, чтобы увидеть скорость сети
 Network speed always shown	Всегда показывать скорость сети
 Down and up beside the icon, every second	Загрузка и отдача рядом со значком, каждую секунду
-Sound on the dock	Звук в доке
-Its level; a click opens the volume, the wheel over it turns it	Показывает громкость; щелчок открывает её, колёсико над значком меняет
 Quick settings	Быстрые настройки
 Wired	Кабель
 Not connected	Нет подключения
@@ -443,10 +420,7 @@ Support PixelPerch	Поддержать PixelPerch
 Start on the dock	«Пуск» на доке
 Off: the Windows key still opens Start	Выкл.: клавиша Windows по-прежнему открывает «Пуск»
 Disconnected	Отключено
-When a network connects or disconnects	Когда сеть подключается или отключается
-Bluetooth devices disconnecting	Отключение устройств Bluetooth
 Frequent	Частые
 Pinned	Закреплённые
 Tray icons	Значки в трее
-Hidden	Скрыт
 Liquid glass	Жидкое стекло

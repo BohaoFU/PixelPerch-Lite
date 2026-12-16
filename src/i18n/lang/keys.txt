@@ -15,8 +15,6 @@ Battery opens
 Behaviour
 Black
 Bluetooth
-Bluetooth devices
-Bluetooth devices disconnecting
 Bluetooth is off
 Bottom
 Brightness
@@ -35,15 +33,11 @@ Clicking an item also pastes it where you were typing
 Clipboard
 Clipboard history
 Clipboard history, screenshots and wallpapers
-Clock
-Clock on the dock
 Close
 Close after leaving
 Close all windows
 Close window
 Closed corners
-Closed height
-Closed width
 Color filters
 Colours of the island
 Connect
@@ -71,7 +65,6 @@ Drop files here
 Drop pictures, videos or documents here
 Duplicate
 Dynamic Island and dock
-Empty pill
 End task
 Energy saver
 Every screen
@@ -99,7 +92,6 @@ Graphite
 Hang from the edge like the notch, or float above it
 Hanging
 Hanging joins the top edge like a laptop notch
-Hidden
 Hidden (password). Click to copy it again.
 Hidden on screen and encrypted for your Windows account
 Hide in fullscreen
@@ -108,11 +100,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
 Hold it down and drag
 How fast the dock moves
 How large the app icons are
-How long the pointer rests before it opens
-How long volume, caps lock… popups stay
 How quickly the island opens and closes
 How thick the dock is
-How thick the line is over maximised windows
 Icon size
 Icon zoom
 Icons grow under the pointer
@@ -130,12 +119,10 @@ It couldn't be started: {}
 It is in {}
 It starts with Windows, for this account only.
 Items to keep
-Its level; a click opens the volume, the wheel over it turns it
 Its settings and history are gone too.
 Its settings are kept for the next time.
 Keep on the shelf
 Keep password copies
-Keep pill
 Keep room for the island
 Keep what you copy
 Kept in the Tools tab
@@ -163,7 +150,6 @@ Maximised and snapped windows stop below it
 Microphone
 Microphone in use
 Microphone is muted
-Microphone mute
 Microphone on the dock
 Mobile hotspot
 Mobile hotspot isn't available on this connection
@@ -224,7 +210,6 @@ Only that screen's
 Opacity
 Open
 Open PixelPerch when you sign in
-Open after hovering
 Open config file
 Open corners
 Open data folder
@@ -252,8 +237,6 @@ PixelPerch isn't in that folder any more
 PixelPerch needs Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings
 PixelPerch's own dock
-Popup time
-Popups
 Project
 Project page
 Push the pointer against the edge to bring the dock back
@@ -299,13 +282,10 @@ Show notch
 Show tray icon
 Shown when you have more than one; a click switches
 Shows when it's muted or in use; a click opens its settings
-Shrink to a thin line so it never covers tabs
 Side
 Size
 Solid when closed
 Some files are still in use: {}
-Sound
-Sound on the dock
 Sound output
 Space between an island dock and the screen edge
 Speakers
@@ -336,7 +316,6 @@ That picture couldn't be written
 The Windows logo in your accent colour, or in Windows' blue
 The dock sits in the middle of this edge
 The last ones show here
-The notch already shows the time when nothing is playing
 The shelf is full
 The update couldn't be put in place. Nothing has changed.
 The update is being fetched again
@@ -349,7 +328,6 @@ Then go to another folder or app and drag them out again
 There is no room for the pictures
 There is no room to work in
 There is no update
-Thin line
 Thin line thickness
 This file can't be made into that format
 This file can't be read: {}
@@ -386,11 +364,7 @@ Volume with the wheel
 Volume, Wi-Fi and more in one click
 Wait for this one first
 Wallpaper
-What drops down from the island
-What the closed island shows
 What you copy, kept for later
-When a network connects or disconnects
-When closed
 Where PixelPerch goes
 Where things are kept, and the version
 Which monitor shows the island

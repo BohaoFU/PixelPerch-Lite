@@ -67,9 +67,9 @@ pub enum Shape {
 #[serde(rename_all = "lowercase")]
 pub enum Idle {
     /// A small pill with the time and the day.
-    #[default]
     Clock,
     /// Only the thin line at the top edge.
+    #[default]
     Line,
     /// The empty pill.
     Pill,
@@ -119,7 +119,7 @@ pub struct General {
 
 impl Default for General {
     fn default() -> Self {
-        Self { start_with_windows: true, updates: true, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false }
+        Self { start_with_windows: true, updates: false, show_tray_icon: true, follow: FollowMode::Follow, fixed_monitor: None, language: crate::i18n::SYSTEM.to_string(), windows_accent: false }
     }
 }
 
@@ -177,7 +177,7 @@ impl Default for IslandCfg {
             hover_delay_ms: 250,
             hide_in_fullscreen: true,
             dodge: Dodge::Slim,
-            idle: Idle::Clock,
+            idle: Idle::Line,
             slim_w: 120.0,
             slim_h: 6.0,
             solid: false,
@@ -531,8 +531,9 @@ pub struct TaskbarCfg {
     pub network: bool,
     /// The network's speed always shows beside its icon, not only on a click.
     pub net_speed: bool,
-    /// The speaker's button; a click opens the volume, the wheel turns it (#37).
-    pub sound: bool,
+    // Existing files can still contain the retired speaker button setting.
+    #[serde(rename = "sound")]
+    pub(crate) _old_sound: serde::de::IgnoredAny,
     /// The quick settings button; a click does what the battery's does.
     pub quick: QuickButton,
     /// What a click on the battery opens.
@@ -545,8 +546,9 @@ pub struct TaskbarCfg {
     pub start: bool,
     /// Fitted to its contents, or the screen's whole width (#21).
     pub width: BarWidth,
-    /// The time and date on the dock too (the notch shows them when idle).
-    pub clock: bool,
+    // The Dock always shows time now; accept the old visibility setting.
+    #[serde(rename = "clock")]
+    pub(crate) _old_clock: serde::de::IgnoredAny,
     /// The mouse wheel over the dock turns the volume.
     pub wheel_volume: bool,
     /// Dock thickness in DIPs (32..=72): its height, or its width on a side edge.
@@ -589,14 +591,14 @@ impl Default for TaskbarCfg {
             mic: true,
             network: true,
             net_speed: false,
-            sound: true,
+            _old_sound: serde::de::IgnoredAny,
             quick: QuickButton::Auto,
             battery: BatteryOpens::Island,
             language: true,
             start_logo: StartLogo::Accent,
             start: true,
             width: BarWidth::Fit,
-            clock: false,
+            _old_clock: serde::de::IgnoredAny,
             wheel_volume: false,
             height: 48.0,
             gap: 8.0,
@@ -616,7 +618,7 @@ impl TaskbarCfg {
         if !self.liquid_glass {
             return theme.clone();
         }
-        Theme { backdrop: Backdrop::Glass, tint: Rgba(9, 9, 9, 20), chosen: false, ..theme.clone() }
+        Theme { backdrop: Backdrop::Glass, tint: Rgba(218, 241, 255, 48), chosen: false, ..theme.clone() }
     }
 
     /// Whether maximised windows stop beside the dock: it stays, and isn't
@@ -987,7 +989,7 @@ speed = \"quick\"
             let cfg = parse(&text).unwrap();
             let theme = cfg.active_theme();
             let dock = cfg.taskbar.background_theme(theme);
-            assert_eq!((dock.backdrop, dock.tint, dock.chosen), (Backdrop::Glass, Rgba(9, 9, 9, 20), false));
+            assert_eq!((dock.backdrop, dock.tint, dock.chosen), (Backdrop::Glass, Rgba(218, 241, 255, 48), false));
             assert_eq!((dock.text, dock.subtext, dock.accent), (theme.text, theme.subtext, theme.accent));
             assert_ne!(theme.tint, dock.tint);
             assert!(cfg.taskbar.zoom && cfg.taskbar.desktop);
@@ -1136,6 +1138,13 @@ panels_version = {version}"#)).unwrap();
         assert_eq!((i.slim_w, i.slim_h), (120.0, 6.0));
         assert_eq!(parse("[island]
 dodge = \"off\"").unwrap().island.dodge, Dodge::Off);
+    }
+
+    #[test]
+    fn old_clock_and_speaker_settings_do_not_discard_existing_dock_preferences() {
+        let old = parse("[taskbar]\nenabled = true\ngap = 6\nzoom = false\nclock = false\nsound = true").unwrap();
+        let current = parse("[taskbar]\nenabled = true\ngap = 6\nzoom = false").unwrap();
+        assert_eq!(old.taskbar, current.taskbar);
     }
 
     #[test]

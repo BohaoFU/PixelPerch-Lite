@@ -32,7 +32,6 @@ const BUTTON_H: f32 = 32.0;
 const CHIP_H: f32 = 28.0;
 const CHIP_PAD: f32 = 13.0;
 const TILE_ALPHA: u8 = 0x12;
-const BUTTON_ALPHA: u8 = 0x20;
 
 const GLYPH_AREA: char = '\u{EF20}';
 const GLYPH_SCREEN: char = '\u{E7F4}';
@@ -297,18 +296,13 @@ fn fit(p: &Painter, label: &str, least: f32) -> f32 {
 
 fn head(p: &mut Painter, r: RectF, title: &str) {
     let theme = p.theme.clone();
-    let (fill, light) = if crate::render::liquid::light_ink(theme.text) {
-        (Rgba(9, 15, 24, 0x52), Rgba(230, 241, 255, 0x22))
-    } else {
-        (Rgba(255, 255, 255, 0x55), Rgba(255, 255, 255, 0x54))
-    };
-    p.round_rect(r, RADIUS, fill);
-    p.sheen(r, RADIUS, light, light.3);
-    p.round_rect_stroke(r, RADIUS, 1.0, light);
+    let c = crate::render::liquid::tool_colours(&theme);
+    p.round_rect(r, RADIUS, c.card);
+    p.sheen(r, RADIUS, c.sheen, c.sheen.3);
+    p.gradient_outline(r, RADIUS, 0.8, &crate::render::liquid::CARD_RIM);
     let st = TextStyle { size: 14.0, weight: 650, color: theme.text, ..TextStyle::default() };
     let inner = r.inset(PAD);
     p.text(title, RectF { w: inner.w - 26.0, h: HEAD, ..inner }, &st);
-    p.round_rect(RectF { y: inner.y + HEAD + 3.0, h: 0.75, ..inner }, 0.35, faint(theme.text, 0x22));
 }
 
 /// A small button in a tile's top right corner.
@@ -324,8 +318,8 @@ fn button(p: &mut Painter, r: RectF, glyph: Option<char>, label: &str, a: ToolAc
     let theme = p.theme.clone();
     let primary = matches!(a, ToolAction::Area | ToolAction::Choose | ToolAction::Show);
     let radius = r.h / 2.0;
-    let fill = if primary { faint(theme.accent, 0x42) } else { faint(theme.text, BUTTON_ALPHA) };
-    let line = if primary { faint(theme.accent, 0x86) } else { faint(theme.text, 0x38) };
+    let c = crate::render::liquid::tool_colours(&theme);
+    let (fill, line) = if primary { (c.primary, c.primary_rim) } else { (c.quiet, c.quiet_rim) };
     p.round_rect(r, radius, fill);
     p.round_rect_stroke(r, radius, 0.75, line);
     let st = TextStyle { size: 12.5, weight: 600, color: theme.text, align: Align::Center, ..TextStyle::default() };

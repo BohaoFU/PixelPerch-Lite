@@ -17,7 +17,6 @@ use windows::core::{AgileReference, Error, GUID, HSTRING, Interface, PCWSTR, Res
 // d2d1effects.h: not projected by this windows-rs release.
 const ALPHA_PREMULTIPLIED: u32 = 1;
 
-pub const CENTER_SIGMA: f32 = 3.0;
 pub const RIM_SIGMA: f32 = 25.0;
 pub const RIM_WIDTH: f32 = 6.0;
 

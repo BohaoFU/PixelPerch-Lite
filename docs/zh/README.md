@@ -1,0 +1,69 @@
+# PixelPerch Lite 简体中文
+
+[English](https://github.com/BohaoFU/PixelPerch-Lite/tree/main) · **简体中文**
+
+免费、MIT 开源的 Windows 11 Dock 和顶部灵动岛。基于 [PixelPerch 1.3.0](https://github.com/Rover1218/PixelPerch/tree/1a185647ab010a7fdb2444cc28c166a5509524a5) 的独立精简版，只保留常用控件，不依赖 Windhawk。
+
+## R7 界面演示
+
+配图使用模拟窗口和图标，展示布局与玻璃效果，不含个人桌面。实机的玻璃观感取决于后方窗口和 Windows 的透明效果设置。
+
+**底部 Dock**
+
+![带电量、24 小时时钟和显示桌面的 Dock](../images/r7-dock.png)
+
+**顶部细横条**
+
+![窗口顶部的细玻璃横条](../images/r7-strip.png)
+
+**展开后的工具面板**
+
+![半透明的屏幕截图和转换文件卡片](../images/r7-tools.png)
+
+## 删除
+
+- 删除内置 AI、日历和提醒、待办、笔记及组件。
+- 删除壁纸图库和轮换、内置任务管理器、屏幕时间及资源管理器空格预览。
+- 删除音乐、通知镜像及应用自带搜索和索引。Windows 自带功能不受影响。
+- 删除 Dock 上的喇叭图标和顶部横条的时钟。Windows 音量键、亮度键照常使用。
+- 取消顶部自动弹窗和悬停展开，点一下才打开。
+
+## 新增
+
+- Dock 加了「显示桌面」按钮，可像 Win+D 一样显示或恢复窗口。
+- 底部新增长度固定的 24 小时时钟，并重绘电池图标，保留电量填充、百分比和充电标记。
+- 默认横条点击区从 120 × 6 扩大到 144 × 16 逻辑像素，横条外观和展开面板尺寸不变。
+
+## 优化
+
+- Dock、托盘浮层、顶部横条和工具面板用 Windows 原生合成背景。降低染色、增强细亮边，后面的内容更容易透出来，不是苹果系统的原生折射。
+- 调整开始菜单、Windows 搜索和 Dock 应用之间的切换逻辑。常见路径通过逻辑测试，尚未完成所有方向的实机点击验证。
+- Dock 可单独隐藏麦克风和网络图标，不会关闭系统设备。
+- 仓库的标准构建不轮询也不下载上游安装包；点「检查更新」会打开本仓库的发布页。
+
+## 构建与试用
+
+在 Windows 11 x64 安装 Rust stable 和包含 C++、Windows SDK 的 Visual Studio Build Tools：
+
+```powershell
+cargo +stable-x86_64-pc-windows-msvc build --locked --release
+cargo +stable-x86_64-pc-windows-msvc test --locked
+```
+
+构建产物为 `target\release\pixelperch.exe`。请先退出正在运行的 PixelPerch，再从单独目录试用；可在应用设置里启用 Dock。在 **Windows 设置 → 个性化 → 颜色** 开启「透明效果」。不需要应用商店安装包，也不收费。
+
+## 内存说明
+
+| 同一台 Windows 11 x64 笔记本 | 工作集之和 | 私有提交量之和 |
+| --- | ---: | ---: |
+| 官方 1.3.0，历史观测 | 311.4 MiB | 119.15 MiB |
+| 较早的精简版 R3，间隔 2 秒采样 5 次 | 104.44 MiB | 51.80 MiB |
+| R7 | 暂无同条件测量 | 暂无同条件测量 |
+
+历史样本相差约 **207 MiB 工作集、67 MiB 私有提交量**，均计入主程序和守护进程，但未控制全部变量。工作集相加也可能重复统计共享页。这不是 R7 承诺的降幅，GPU 和 DWM 未统计。参见[测量口径](../performance.md)。
+
+## 引用和许可证
+
+- 原项目：[Rover1218 / PixelPerch](https://github.com/Rover1218/PixelPerch)，保留原 [MIT 许可证](../../LICENSE)和版权声明。
+- 视觉参考：[mohsinhasanpc 的 LiquidGlass2](https://github.com/ramensoftware/windows-11-taskbar-styling-guide/blob/main/Themes/LiquidGlass2/README.md)。
+- 技术参考：[m417z 的 Windows 11 Taskbar Styler](https://github.com/ramensoftware/windhawk-mods/blob/main/mods/windows-11-taskbar-styler.wh.cpp)及[微软 WinRT Composition 文档](https://learn.microsoft.com/en-us/uwp/api/windows.ui.composition.compositor.createhostbackdropbrush)。玻璃用独立 Rust 实现，没有打包或运行 Windhawk、Taskbar Styler 代码。见[第三方说明](../../THIRD_PARTY_NOTICES.md)。

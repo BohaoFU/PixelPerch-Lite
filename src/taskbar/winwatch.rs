@@ -184,6 +184,16 @@ fn parked_at(left: i32, top: i32) -> bool {
 /// Brings a window forward, restoring it if minimised or left off-screen. The dock just took
 /// the user's click, so Windows lets us set the foreground.
 pub fn activate(h: isize) {
+    activate_inner(h, true);
+}
+
+/// The Dock's panel hand-off already waited asynchronously. Don't send
+/// another Escape, or block the UI if something else just took focus.
+pub(super) fn activate_after_panel(h: isize) {
+    activate_inner(h, false);
+}
+
+fn activate_inner(h: isize, allow_dismiss: bool) {
     let hwnd = HWND(h as *mut _);
     unsafe {
         let parked = is_parked(hwnd);
@@ -200,7 +210,7 @@ pub fn activate(h: isize) {
         // With Start or Search open Windows refuses to hand the foreground
         // over (nothing else gets past that), and SwitchToThisWindow then only
         // flashes the button. Closing the panel first lets the switch through.
-        let Some(panel) = shell_panel_in_front() else {
+        let Some(panel) = shell_panel_in_front().filter(|_| allow_dismiss) else {
             SwitchToThisWindow(hwnd, true);
             return;
         };
@@ -216,11 +226,7 @@ pub fn activate(h: isize) {
 }
 
 /// Start and Search, Windows' own panels that hold on to the foreground.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ShellPanel {
-    Start,
-    Search,
-}
+pub use super::switch::Panel as ShellPanel;
 
 /// The panel a program path belongs to.
 fn panel_of_exe(path: &str) -> Option<ShellPanel> {
@@ -234,7 +240,10 @@ fn panel_of_exe(path: &str) -> Option<ShellPanel> {
 
 /// Start or Search, when one of them is the window in front.
 pub fn shell_panel_in_front() -> Option<ShellPanel> {
-    let front = unsafe { GetForegroundWindow() };
+    panel_for(unsafe { GetForegroundWindow() })
+}
+
+pub(super) fn panel_for(front: HWND) -> Option<ShellPanel> {
     if front.is_invalid() {
         return None;
     }
@@ -250,14 +259,9 @@ pub fn open_search() {
     crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'S')]);
 }
 
-pub fn search_is_open() -> bool {
-    shell_panel_in_front() == Some(ShellPanel::Search)
-}
-
-/// Closes Search, if the press on its button hasn't already (#132). Escape
-/// goes to it alone: nothing else is in front.
-pub fn close_search() {
-    if search_is_open() {
+/// Recheck identity before using the existing panel-close shortcut.
+pub(super) fn close_panel(expected: isize) {
+    if panel_for(HWND(expected as *mut _)).is_some() && foreground() == Some(expected) {
         crate::controls::system::send_keys(&[VK_ESCAPE.0]);
     }
 }

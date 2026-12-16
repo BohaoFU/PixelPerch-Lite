@@ -1,4 +1,4 @@
-//! Whether the island should be hidden, slim or normal, and hover dwell.
+//! Fullscreen visibility and pointer bounds for the island.
 //! Pure logic; the Win32 side lives in `app.rs`.
 
 use crate::config::{Dodge, Idle, IslandCfg};
@@ -24,53 +24,37 @@ pub fn presence(fullscreen: bool, maximized: bool, cfg: &IslandCfg) -> Presence 
     Presence::Normal
 }
 
-/// The size the island takes while closed, based on presence and the idle setting.
-pub fn rest_size(presence: Presence, idle: Idle) -> SizeClass {
-    match (presence, idle) {
-        (Presence::Hidden | Presence::Slim, _) | (_, Idle::Hidden | Idle::Line) => SizeClass::Slim,
-        (_, Idle::Clock) => SizeClass::Idle,
-        (_, Idle::Pill) => SizeClass::Collapsed,
-    }
+/// Clock/Pill/Hidden are accepted for older user files, but the compact
+/// edition always rests at the same visible strip (fullscreen and pause
+/// hide the window separately).
+pub fn rest_size(_idle: Idle) -> SizeClass {
+    SizeClass::Slim
 }
 
-/// Hidden idle still keeps its hover target; it draws nothing until opened.
-pub fn unseen(size: SizeClass, idle: Idle) -> bool {
-    size == SizeClass::Slim && idle == Idle::Hidden
-}
+/// Modest input padding (DIP), not a change to the visible strip. No
+/// extra hit area above it; the browser tabs around/under it still get the
+/// pointer beyond this centered halo.
+const STRIP_HIT_SIDE_DIP: f32 = 12.0;
+const STRIP_HIT_BELOW_DIP: f32 = 10.0;
 
-/// Tracks how long the pointer has rested on the closed island.
-#[derive(Default)]
-pub struct HoverDwell {
-    since: Option<u64>,
-    fired: bool,
-    /// Set after the island closes: the pointer must leave before it can
-    /// open again (otherwise a pointer resting on the closed island would
-    /// reopen it straight away, over and over).
-    blocked: bool,
-}
-
-impl HoverDwell {
-    /// Feed the pointer state at `now_ms`; returns true once per stay, when
-    /// the pointer has been inside for at least `delay_ms`.
-    pub fn update(&mut self, inside: bool, now_ms: u64, delay_ms: u32) -> bool {
-        if !inside {
-            *self = Self::default();
-            return false;
-        }
-        if self.blocked {
-            return false;
-        }
-        let since = *self.since.get_or_insert(now_ms);
-        if !self.fired && now_ms - since >= delay_ms as u64 {
-            self.fired = true;
-            return true;
-        }
-        false
+/// The Win32 region of the strip's hit area, clipped to its own frame and
+/// expressed in window-local pixels. The visual still uses only the target.
+pub fn strip_region(target: RectI, frame: RectI, scale: f32) -> Option<RectI> {
+    if target.width() <= 0 || target.height() <= 0
+        || target.right <= frame.left || target.left >= frame.right
+        || target.bottom <= frame.top || target.top >= frame.bottom
+    {
+        return None;
     }
-
-    pub fn block_until_leave(&mut self) {
-        self.blocked = true;
-    }
+    let side = (STRIP_HIT_SIDE_DIP * scale).round() as i32;
+    let below = (STRIP_HIT_BELOW_DIP * scale).round() as i32;
+    let r = RectI {
+        left: target.left.saturating_sub(side).max(frame.left) - frame.left,
+        top: target.top.max(frame.top) - frame.top,
+        right: target.right.saturating_add(side).min(frame.right) - frame.left,
+        bottom: target.bottom.saturating_add(below).min(frame.bottom) - frame.top,
+    };
+    (r.width() > 0 && r.height() > 0).then_some(r)
 }
 
 /// The area that counts as "on the island" while it is open: its window
@@ -80,32 +64,49 @@ pub fn hover_zone(window: RectI, monitor_top: i32) -> RectI {
     RectI { top: monitor_top.min(window.top), ..window }
 }
 
-/// The area that counts as "on" the closed island. At the screen's top edge
-/// that is the island: the edge stops the pointer on it. Below a bar
-/// (`area_top` lower than `monitor_top`) nothing stops it there, and the slim
-/// line is a few px tall, so the strip runs from the bar's edge (`clear` px
-/// up) to at least `catch` px below the island's top.
-pub fn catch_zone(island: RectI, area_top: i32, monitor_top: i32, clear: i32, catch: i32) -> RectI {
-    if area_top <= monitor_top {
-        return island;
-    }
-    RectI { top: area_top - clear, bottom: island.bottom.max(area_top + catch), ..island }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn below_a_bar_the_closed_island_catches_the_pointer_in_a_taller_strip() {
-        let line = RectI { left: 900, top: 53, right: 1020, bottom: 57 };
-        // At the screen's top edge the edge stops the pointer: the island as it is.
-        assert_eq!(catch_zone(line, 0, 0, 5, 35), line);
-        // Below a bar: from the bar's edge down to `catch` below it.
-        assert_eq!(catch_zone(line, 53, 0, 5, 35), RectI { top: 48, bottom: 88, ..line });
-        // An island taller than that keeps its own height.
-        let tall = RectI { bottom: 120, ..line };
-        assert_eq!(catch_zone(tall, 53, 0, 5, 35), RectI { top: 48, ..tall });
+    fn the_centered_hit_halo_scales_without_resizing_the_visible_strip_or_panel() {
+        use crate::layout::{frame_rect, island_rect};
+        let monitor = RectI { left: -1920, top: 55, right: 0, bottom: 1135 };
+        let cfg = IslandCfg::default();
+        for (scale, vw, vh, hw, hh) in [
+            (1., 120, 6, 144, 16),
+            (1.25, 150, 8, 180, 21),
+            (1.5, 180, 9, 216, 24),
+            (2., 240, 12, 288, 32),
+        ] {
+            let visible = island_rect(monitor, scale, &cfg, SizeClass::Slim);
+            let open_before = island_rect(monitor, scale, &cfg, SizeClass::Expanded);
+            let frame = frame_rect(monitor, scale, &cfg);
+            let local = strip_region(visible, frame, scale).unwrap();
+            assert_eq!((visible.width(), visible.height()), (vw, vh));
+            assert_eq!((local.width(), local.height()), (hw, hh));
+            assert_eq!(local.top + frame.top, visible.top, "no extra area above the strip");
+            assert_eq!((local.left + local.right) + 2 * frame.left, visible.left + visible.right);
+            assert!(!local.contains(local.left - 1, local.top));
+            assert!(!local.contains(local.left, local.top - 1));
+            assert!(local.contains(local.right - 1, local.bottom - 1));
+            assert!(!local.contains(local.right, local.top));
+            assert!(!local.contains(local.left, local.bottom));
+            assert_eq!(open_before, island_rect(monitor, scale, &cfg, SizeClass::Expanded));
+        }
+    }
+
+    #[test]
+    fn the_halo_is_clipped_to_the_real_frame_and_never_created_from_empty_space() {
+        let frame = RectI { left: -1270, top: 49, right: -430, bottom: 450 };
+        let strip = RectI { left: -1270, top: 444, right: -1250, bottom: 450 };
+        assert_eq!(strip_region(strip, frame, 1.0), Some(RectI { left: 0, top: 395, right: 32, bottom: 401 }));
+        assert_eq!(strip_region(frame, strip, 1.5), Some(RectI { left: 0, top: 0, right: 20, bottom: 6 }));
+        assert!(strip_region(RectI::default(), frame, 1.0).is_none());
+        let entirely_below = RectI { top: 451, bottom: 457, ..strip };
+        assert!(strip_region(entirely_below, frame, 1.5).is_none());
+        let entirely_left = RectI { left: -1300, right: -1271, ..strip };
+        assert!(strip_region(entirely_left, frame, 1.5).is_none());
     }
 
     fn cfg(hide: bool, dodge: Dodge) -> IslandCfg {
@@ -124,21 +125,10 @@ mod tests {
     }
 
     #[test]
-    fn with_nothing_going_on_the_empty_pill_goes() {
-        assert_eq!(rest_size(Presence::Normal, Idle::Clock), SizeClass::Idle);
-        assert_eq!(rest_size(Presence::Normal, Idle::Line), SizeClass::Slim);
-        assert_eq!(rest_size(Presence::Normal, Idle::Pill), SizeClass::Collapsed);
-    }
-
-    #[test]
-    fn hidden_idle_reserves_only_the_hover_target() {
-        for p in [Presence::Normal, Presence::Slim, Presence::Hidden] {
-            assert!(unseen(rest_size(p, Idle::Hidden), Idle::Hidden));
+    fn legacy_idle_choices_all_return_the_visible_strip() {
+        for idle in [Idle::Line, Idle::Clock, Idle::Pill, Idle::Hidden] {
+            assert_eq!(rest_size(idle), SizeClass::Slim);
         }
-        assert_eq!(rest_size(Presence::Slim, Idle::Clock), SizeClass::Slim);
-        assert!(!unseen(SizeClass::Expanded, Idle::Hidden));
-        assert!(!unseen(SizeClass::Popup, Idle::Hidden));
-        assert!(!unseen(SizeClass::Slim, Idle::Line));
     }
 
     #[test]
@@ -149,39 +139,10 @@ mod tests {
     }
 
     #[test]
-    fn dwell_fires_once_after_delay_and_resets_on_leave() {
-        let mut d = HoverDwell::default();
-        assert!(!d.update(true, 1000, 250));
-        assert!(!d.update(true, 1200, 250));
-        assert!(d.update(true, 1250, 250));
-        assert!(!d.update(true, 1400, 250), "fires once per stay");
-        assert!(!d.update(false, 1500, 250));
-        assert!(!d.update(true, 1600, 250));
-        assert!(d.update(true, 1850, 250));
-    }
-
-    #[test]
-    fn blocked_dwell_needs_a_leave_before_firing_again() {
-        let mut d = HoverDwell::default();
-        d.block_until_leave();
-        assert!(!d.update(true, 0, 0));
-        assert!(!d.update(true, 1000, 250), "still blocked while the pointer never left");
-        assert!(!d.update(false, 1100, 250));
-        assert!(!d.update(true, 1200, 250));
-        assert!(d.update(true, 1450, 250));
-    }
-
-    #[test]
     fn hover_zone_reaches_the_monitor_top() {
         let w = RectI { left: 600, top: 10, right: 1300, bottom: 335 };
         let z = hover_zone(w, 0);
         assert_eq!(z, RectI { left: 600, top: 0, right: 1300, bottom: 335 });
         assert!(z.contains(900, 3), "pointer on the slim line counts as inside the open island");
-    }
-
-    #[test]
-    fn zero_delay_fires_immediately() {
-        let mut d = HoverDwell::default();
-        assert!(d.update(true, 5, 0));
     }
 }

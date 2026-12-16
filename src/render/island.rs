@@ -57,7 +57,7 @@ pub enum GlassSurface {
 impl GlassSurface {
     fn uniforms(self) -> (f32, f32) {
         match self {
-            Self::Dock => (glass_effect::CENTER_SIGMA, 1.2),
+            Self::Dock => (liquid::DOCK_SIGMA, liquid::DOCK_SATURATION),
             Self::TrayOverflow => (liquid::TRAY_SIGMA, liquid::TRAY_SATURATION),
             Self::Island => (liquid::ISLAND_SIGMA, liquid::ISLAND_SATURATION),
         }
@@ -455,7 +455,20 @@ impl IslandVisual {
         if surface == GlassSurface::Island {
             // Both hanging shoulders are sprites too; share the exact brush
             // and tint with the body so no seam appears while it expands.
-            let tint: CompositionBrush = at(19, c.CreateColorBrushWithColor(color(tint)).and_then(|b| b.cast()))?;
+            let flat = || c.CreateColorBrushWithColor(color(tint)).and_then(|b| b.cast());
+            let gradient = || -> Result<CompositionBrush> {
+                let b = c.CreateLinearGradientBrush()?;
+                b.SetMappingMode(windows::UI::Composition::CompositionMappingMode::Relative)?;
+                b.SetStartPoint(Vector2 { x: 0.5, y: 0.0 })?;
+                b.SetEndPoint(Vector2 { x: 0.5, y: 1.0 })?;
+                let stops = b.ColorStops()?;
+                for (pos, rgba) in liquid::island_tint_stops(tint) {
+                    stops.Append(&c.CreateColorGradientStopWithOffsetAndColor(pos, color(rgba))?)?;
+                }
+                b.cast()
+            };
+            let tint: CompositionBrush = at(19, gradient().or_else(|_| flat()))?;
+            at(19, self.tint.SetBrush(&tint))?;
             at(20, self.shoulders.set_brushes(&center, Some(&tint)))?;
         }
         Ok(host)

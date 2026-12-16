@@ -32,7 +32,8 @@ use super::drop;
 use super::layout::{BUTTON_W, Contents, DOCK_PAD, DockParts, TRAY_W, layout_dock, stretch};
 use super::lens::{GROWTH, Lens};
 use crate::config::{BarShape, Rgba, StartLogo, TaskbarCfg, Theme};
-use crate::controls::panel::{battery_color, battery_glyph};
+use crate::controls::panel::battery_color;
+use super::status::{BATTERY_GAP, BATTERY_ICON, DockTime, battery_marks};
 use crate::layout::{RectF, RectI};
 use crate::log;
 use windows::Win32::Graphics::Gdi::{CreateRectRgn, SetWindowRgn};
@@ -74,16 +75,6 @@ const WIDE_INSET: f32 = 3.0;
 const HOVER_ALPHA: u8 = 0x1A;
 /// The glass's lit rim, on the side facing the middle of the screen.
 const RIM: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0x1A);
-/// The main pill's vertical light/dark rim, in RGBA (LiquidGlass2 reference).
-const CLEAR_RIM: [(f32, Rgba); 7] = [
-    (0.00, Rgba(0xE0, 0xE0, 0xE0, 0x69)),
-    (0.10, Rgba(0x70, 0x70, 0x70, 0x70)),
-    (0.25, Rgba(0x50, 0x50, 0x50, 0x50)),
-    (0.50, Rgba(0x29, 0x29, 0x29, 0x70)),
-    (0.75, Rgba(0x50, 0x50, 0x50, 0x50)),
-    (0.90, Rgba(0x70, 0x70, 0x70, 0x70)),
-    (1.00, Rgba(0xD0, 0xD0, 0xD0, 0x65)),
-];
 const LINE_H: f32 = 16.0;
 const TEXT_SIZE: f32 = 12.0;
 /// The network's speed, always showing: two short lines.
@@ -92,9 +83,6 @@ const SPEED_TEXT: f32 = 11.0;
 const SPEED_TEXT_MAX: f32 = 40.0;
 /// Between the network icon and its speed.
 const SPEED_GAP: f32 = 5.0;
-const BATTERY_ICON: f32 = 16.0;
-/// Between the battery's icon and its percentage.
-const BATTERY_GAP: f32 = 3.0;
 /// App icons (DIP).
 pub const ICON: f32 = 20.0;
 /// Space between a larger icon and the edge of its highlight, together.
@@ -122,8 +110,6 @@ const GLYPH_WIFI_2: char = '\u{E872}';
 const GLYPH_WIFI_3: char = '\u{E873}';
 const GLYPH_WIRED: char = '\u{E839}';
 /// The speaker with no, one, two and three waves.
-const GLYPH_SOUND: [char; 4] = ['\u{E992}', '\u{E993}', '\u{E994}', '\u{E995}'];
-const GLYPH_SOUND_MUTED: char = '\u{E74F}';
 /// Quick settings: sliders.
 const GLYPH_QUICK: char = '\u{E9E9}';
 const MUTED: Rgba = Rgba(0xFF, 0x6B, 0x6B, 0xFF);
@@ -145,8 +131,6 @@ pub enum BarHit {
     Lang,
     /// The network; a click shows its speed.
     Net,
-    /// The speaker; a click opens the volume, the wheel turns it.
-    Sound,
     /// Quick settings, on a PC without a battery.
     Quick,
     Battery,
@@ -172,35 +156,10 @@ pub enum Net {
     Offline,
 }
 
-/// The speaker, as its button shows it: only what its glyph can tell
-/// apart, so the dock redraws when that changes and not on every step.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub struct Sound {
-    pub muted: bool,
-    /// 0 (silent) to 3.
-    pub waves: u8,
-}
-
-impl Sound {
-    pub fn of(level: f32, muted: bool) -> Sound {
-        let waves = match level {
-            l if l < 0.01 => 0,
-            l if l < 0.34 => 1,
-            l if l < 0.67 => 2,
-            _ => 3,
-        };
-        Sound { muted, waves }
-    }
-
-    fn glyph(self) -> char {
-        if self.muted { GLYPH_SOUND_MUTED } else { GLYPH_SOUND[usize::from(self.waves.min(3))] }
-    }
-}
-
 /// Everything a dock shows, built by the host for each draw.
 pub struct BarScene {
-    /// (time, date), when the dock has a clock.
-    pub clock: Option<(String, String)>,
+    /// Cached local time, always shown as one line.
+    pub clock: DockTime,
     pub accent: Rgba,
     pub hover: Option<BarHit>,
     /// With the button for Windows' search.
@@ -219,8 +178,6 @@ pub struct BarScene {
     pub net: Option<Net>,
     /// The speed each way (bytes a second), when it always shows.
     pub net_rates: Option<(f64, f64)>,
-    /// `None` without a speaker, or when its button is off.
-    pub sound: Option<Sound>,
     /// The quick settings button, in the battery's place on a PC.
     pub quick: bool,
     /// Every app, pinned ones first. Those that don't fit go under "more".
@@ -703,10 +660,9 @@ impl Bar {
             lang: scene.lang.is_some(),
             net: scene.net.is_some(),
             net_speed: scene.net_rates.is_some(),
-            sound: scene.sound.is_some(),
             quick: scene.quick,
             battery: scene.battery.is_some(),
-            clock: scene.clock.is_some(),
+            clock: true,
             desktop: scene.desktop,
         };
         let swell = rest_swell() + bump(&self.lens);
@@ -758,9 +714,10 @@ impl Bar {
             w: dock.width() as f32 / s - 2.0 * dx,
             h: dock.height() as f32 / s - 2.0 * dy,
         };
-        let ink = (scene.liquid_glass && !self.visual.transparency_is_off()).then(|| liquid::dock_foreground(theme));
+        let clear_ink = scene.liquid_glass && !self.visual.transparency_is_off();
+        let ink = clear_ink.then(|| liquid::dock_foreground(theme));
         let theme = ink.as_ref().unwrap_or(theme);
-        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip() };
+        let look = Look { theme, side: self.side, lens: self.lens, hair: 1.0 / s, icons: self.icons, radius: self.radius_dip(), clear_ink };
         let res = draw_on(self.visual.content_surface(), &dev.dwrite, text, theme, s, |p| paint(p, &self.parts, body, scene, &look));
         if let Err(e) = res {
             log::debug(&format!("taskbar draw failed: {e}"));
@@ -788,8 +745,9 @@ impl Bar {
             let app = matches!(hit, BarHit::Start | BarHit::Search | BarHit::Task(_));
             let grows = app && full.is_some();
             let r = match hit {
-                BarHit::Battery if !vertical => wide_highlight(cell, self.side, HIGHLIGHT),
-                BarHit::Clock | BarHit::Lang => {
+                BarHit::Battery | BarHit::Clock if !vertical => wide_highlight(cell, self.side, HIGHLIGHT),
+                BarHit::Clock => wide_highlight(cell, self.side, self.thick - 2.0 * WIDE_INSET),
+                BarHit::Lang => {
                     let room = if vertical { cell.w } else { cell.h };
                     wide_highlight(cell, self.side, two_line_across(self.thick, room))
                 }
@@ -903,7 +861,6 @@ fn hits_of(p: &DockParts, vertical: bool) -> Vec<(RectF, BarHit)> {
     v.extend(p.tray.iter().enumerate().map(|(i, r)| (*r, BarHit::Tray(i))));
     v.extend(p.mic.map(|r| (r, BarHit::Mic)));
     v.extend(p.net.map(|r| (r, BarHit::Net)));
-    v.extend(p.sound.map(|r| (r, BarHit::Sound)));
     v.extend(p.quick.map(|r| (r, BarHit::Quick)));
     v.extend(p.lang.map(|r| (r, BarHit::Lang)));
     v.extend(p.battery.map(|r| (r, BarHit::Battery)));
@@ -957,6 +914,8 @@ struct Look<'a> {
     icons: f32,
     /// Its corners (DIP): square while it lies flat.
     radius: f32,
+    /// Two-tone ink only on clear glass; leave Windows solid fallback alone.
+    clear_ink: bool,
 }
 
 impl Look<'_> {
@@ -975,12 +934,22 @@ fn system_glyph(p: &mut Painter, glyph: char, cell: RectF, size: f32, ink: Rgba,
     p.icon(glyph, cell, size, ink);
 }
 
+fn system_text(p: &mut Painter, value: &str, r: RectF, st: &TextStyle, clear: bool) {
+    if clear && !liquid::light_ink(st.color) {
+        // Same DirectWrite format and logical rectangle; only the white
+        // edge is offset slightly. No capture, timers or bitmap passes.
+        let edge = TextStyle { color: Rgba(255, 255, 255, 0xDF), ..*st };
+        p.text(value, RectF { x: r.x + 0.45, y: r.y + 0.65, ..r }, &edge);
+    }
+    p.text(value, r, st);
+}
+
 fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look: &Look) {
     let (theme, side, hair) = (look.theme, look.side, look.hair);
     // The glass catches the light on the side facing the middle of the
     // screen; the light follows the corners round and dies away there.
     if scene.liquid_glass {
-        p.gradient_outline(body, look.radius, 1.0, &CLEAR_RIM);
+        p.gradient_outline(body, look.radius, 1.0, &liquid::DOCK_RIM);
     } else {
         let (lit, dark) = (rim_point(body, 0.0, 0.0, side), rim_point(body, look.radius, 0.0, side));
         p.fading_stroke(&rim_path(body, look.radius, hair / 2.0, side), hair, RIM, lit, dark);
@@ -989,13 +958,13 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
         windows_logo(p, parts.start, logo_colours(scene.start_logo, scene.accent), look.zoom(parts.start));
     }
     if let Some(cell) = parts.search {
-        system_glyph(p, GLYPH_SEARCH, cell, SEARCH_ICON * look.zoom(cell), theme.text, scene.liquid_glass);
+        system_glyph(p, GLYPH_SEARCH, cell, SEARCH_ICON * look.zoom(cell), theme.text, look.clear_ink);
     }
     for (cell, t) in parts.tasks.iter().zip(&scene.tasks) {
         task(p, *cell, t, scene.accent, look);
     }
     if let Some(more) = parts.more {
-        system_glyph(p, GLYPH_MORE, more, ICON * 0.75 * look.icons, theme.text, scene.liquid_glass);
+        system_glyph(p, GLYPH_MORE, more, ICON * 0.75 * look.icons, theme.text, look.clear_ink);
     }
     let faint = Rgba(theme.subtext.0, theme.subtext.1, theme.subtext.2, 0x50);
     let d = parts.divider;
@@ -1008,7 +977,7 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
         p.round_rect(line, 0.5, faint);
     }
     if let (Some(cell), Some(open)) = (parts.chevron, scene.chevron) {
-        system_glyph(p, chevron_glyph(side, open), cell, CHEVRON, theme.text, scene.liquid_glass);
+        system_glyph(p, chevron_glyph(side, open), cell, CHEVRON, theme.text, look.clear_ink);
     }
     for (cell, bmp) in parts.tray.iter().zip(&scene.tray) {
         if let Some(bmp) = bmp {
@@ -1017,30 +986,27 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
     }
     if let (Some(cell), Some(m)) = (parts.mic, scene.mic) {
         let (glyph, color) = mic_look(m, scene.accent, theme);
-        p.icon(glyph, cell, MIC_ICON, color);
+        system_glyph(p, glyph, cell, MIC_ICON, color, look.clear_ink);
     }
     if let (Some(cell), Some(l)) = (parts.lang, &scene.lang) {
-        language(p, cell, theme, l, side.is_vertical());
+        language(p, cell, theme, l, side.is_vertical(), look.clear_ink);
     }
     if let Some(cell) = parts.net {
         let icon = scene.net.map(|n| net_look(n, theme));
         match (icon, scene.net_rates) {
-            (_, Some(rates)) => net_speed(p, cell, icon, rates, theme, side.is_vertical()),
-            (Some((glyph, color)), None) => p.icon(glyph, cell, MIC_ICON, color),
+            (_, Some(rates)) => net_speed(p, cell, icon, rates, theme, side.is_vertical(), look.clear_ink),
+            (Some((glyph, color)), None) => system_glyph(p, glyph, cell, MIC_ICON, color, look.clear_ink),
             (None, None) => {}
         }
     }
-    if let (Some(cell), Some(s)) = (parts.sound, scene.sound) {
-        system_glyph(p, s.glyph(), cell, MIC_ICON, theme.text, scene.liquid_glass);
-    }
     if let Some(cell) = parts.quick.filter(|_| scene.quick) {
-        system_glyph(p, GLYPH_QUICK, cell, MIC_ICON, theme.text, scene.liquid_glass);
+        system_glyph(p, GLYPH_QUICK, cell, MIC_ICON, theme.text, look.clear_ink);
     }
     if let (Some(cell), Some(level)) = (parts.battery, scene.battery) {
-        battery(p, cell, level, theme, side.is_vertical());
+        battery(p, cell, level, theme, side.is_vertical(), look.clear_ink);
     }
-    if let (Some(cell), Some(now)) = (parts.clock, &scene.clock) {
-        clock(p, cell, theme, now);
+    if let Some(cell) = parts.clock {
+        clock(p, cell, theme, scene.clock, side.is_vertical(), look.clear_ink);
     }
     if let Some(cell) = parts.desktop {
         if scene.desktop_line {
@@ -1056,7 +1022,7 @@ fn paint(p: &mut Painter, parts: &DockParts, body: RectF, scene: &BarScene, look
             }
         }
         let [screen, neck, foot] = desktop_icon(cell);
-        if scene.liquid_glass && !liquid::light_ink(theme.text) {
+        if look.clear_ink {
             let shadow = Rgba(255, 255, 255, 0xD0);
             let nudged = |r: RectF| RectF { x: r.x + 0.45, y: r.y + 0.65, ..r };
             p.round_rect_stroke(nudged(screen), 2.0, 1.5, shadow);
@@ -1125,7 +1091,7 @@ fn wide_highlight(cell: RectF, side: Side, thick: f32) -> RectF {
     }
 }
 
-/// How thick the highlight of a two-line part (clock, language) is on a
+/// How thick the highlight of a two-line part (language or network) is on a
 /// dock `thick` DIP thick with `room` across: never shorter than its text.
 fn two_line_across(thick: f32, room: f32) -> f32 {
     (thick - 2.0 * WIDE_INSET).max(2.0 * LINE_H + 2.0).min(room)
@@ -1209,41 +1175,74 @@ fn mic_look(m: Mic, accent: Rgba, theme: &Theme) -> (char, Rgba) {
     }
 }
 
-/// The battery icon (green while charging) and its percentage: side by side,
-/// or the icon over the percentage on a narrow dock.
-fn battery(p: &mut Painter, cell: RectF, (pct, charging): (u8, bool), theme: &Theme, narrow: bool) {
-    let (glyph, color) = (battery_glyph(pct, charging), battery_color(charging, theme));
-    let label = format!("{pct}%");
-    let mid = cell.y + cell.h / 2.0;
-    if narrow {
-        let st = TextStyle { size: TEXT_SIZE, color: theme.text, align: Align::Center, ..TextStyle::default() };
-        p.icon(glyph, RectF { y: mid - LINE_H, h: LINE_H, ..cell }, BATTERY_ICON, color);
-        p.text(&label, RectF { y: mid, h: LINE_H, ..cell }, &st);
-    } else {
-        let st = TextStyle { size: TEXT_SIZE, color: theme.text, align: Align::Left, ..TextStyle::default() };
-        let (icon, x) = battery_spots(cell, p.text_width(&label, &st));
-        p.icon(glyph, icon, BATTERY_ICON, color);
-        p.text(&label, RectF { x, y: mid - LINE_H / 2.0, w: cell.x + cell.w - x, h: LINE_H }, &st);
+/// A compact rounded outline with a real level fill. A small lightning
+/// mark, not colour alone, distinguishes charging at a glance.
+fn battery_icon(p: &mut Painter, cell: RectF, pct: u8, charging: bool, theme: &Theme, clear: bool) {
+    let (body, fill, contact) = battery_marks(cell, pct);
+    let ink = if clear { Rgba(0x27, 0x34, 0x44, 0xFF) } else { theme.text };
+    let fill_color = match (charging, clear) {
+        (true, true) => Rgba(0x0B, 0x6D, 0x46, 0xFF),
+        (true, false) => battery_color(true, theme),
+        (false, true) if pct <= 15 => Rgba(0x9B, 0x39, 0x20, 0xFF),
+        (false, _) => ink,
+    };
+    if clear {
+        let shadow = Rgba(255, 255, 255, 0xBB);
+        p.round_rect_stroke(RectF { x: body.x + 0.45, y: body.y + 0.65, ..body }, 2.1, 1.1, shadow);
+        p.round_rect(RectF { x: contact.x + 0.45, y: contact.y + 0.65, ..contact }, 0.65, shadow);
+    }
+    p.round_rect_stroke(body, 2.1, 1.1, ink);
+    p.round_rect(contact, 0.65, ink);
+    if fill.w > 0.0 {
+        p.round_rect(fill, 0.9_f32.min(fill.w / 2.0), fill_color);
+    }
+    if charging {
+        let x = body.x + body.w * 0.51;
+        let y = body.y + body.h * 0.5;
+        let bolt = |dx, dy| Vector2 { x: x + dx, y: y + dy };
+        // A narrow contrast outline keeps the bolt readable at every level.
+        let pts = [bolt(0.65, -3.4), bolt(-1.9, 0.45), bolt(-0.3, 0.45), bolt(-0.9, 3.0), bolt(2.0, -0.85), bolt(0.35, -0.85)];
+        p.fill_polygon(&pts, Rgba(255, 255, 255, 0xFF));
+        p.stroke(&[pts[0], pts[1], pts[2], pts[3], pts[4], pts[5], pts[0]], 0.55, Rgba(0x15, 0x41, 0x33, 0xFF));
     }
 }
 
-/// Time over date, centred in its cell.
-/// The language over its region, like the clock; just the language down a side.
-fn language(p: &mut Painter, cell: RectF, theme: &Theme, l: &super::lang::LangLabel, vertical: bool) {
+fn status_ink(theme: &Theme, clear: bool) -> Rgba {
+    if clear { Rgba(0x27, 0x34, 0x44, 0xFF) } else { theme.text }
+}
+
+/// The icon and percentage stay vertically aligned with the time, or
+/// stack inside a narrow side Dock instead of widening the entire bar.
+fn battery(p: &mut Painter, cell: RectF, (pct, charging): (u8, bool), theme: &Theme, narrow: bool, clear: bool) {
+    let label = format!("{pct}%");
+    let mid = cell.y + cell.h / 2.0;
+    let st = TextStyle { size: 11.5, color: status_ink(theme, clear), align: if narrow { Align::Center } else { Align::Left }, ..TextStyle::default() };
+    if narrow {
+        battery_icon(p, RectF { y: mid - LINE_H, h: LINE_H, ..cell }, pct, charging, theme, clear);
+        system_text(p, &label, RectF { y: mid, h: LINE_H, ..cell }, &st, clear);
+    } else {
+        let (icon, x) = battery_spots(cell, p.text_width(&label, &st));
+        battery_icon(p, icon, pct, charging, theme, clear);
+        system_text(p, &label, RectF { x, y: mid - LINE_H / 2.0, w: cell.x + cell.w - x, h: LINE_H }, &st, clear);
+    }
+}
+
+/// The language over its region; just the language down a side.
+fn language(p: &mut Painter, cell: RectF, theme: &Theme, l: &super::lang::LangLabel, vertical: bool, clear: bool) {
     let st = TextStyle { size: TEXT_SIZE, color: theme.text, align: Align::Center, ..TextStyle::default() };
     let mid = cell.y + cell.h / 2.0;
     if vertical || l.region.is_empty() {
-        p.text(&l.lang, RectF { y: mid - LINE_H / 2.0, h: LINE_H, ..cell }, &st);
+        system_text(p, &l.lang, RectF { y: mid - LINE_H / 2.0, h: LINE_H, ..cell }, &st, clear);
         return;
     }
     let sub = TextStyle { color: theme.subtext, ..st.clone() };
-    p.text(&l.lang, RectF { y: mid - LINE_H, h: LINE_H, ..cell }, &st);
-    p.text(&l.region, RectF { y: mid, h: LINE_H, ..cell }, &sub);
+    system_text(p, &l.lang, RectF { y: mid - LINE_H, h: LINE_H, ..cell }, &st, clear);
+    system_text(p, &l.region, RectF { y: mid, h: LINE_H, ..cell }, &sub, clear);
 }
 
 /// The network's speed down and up, beside its icon (under it down a side),
 /// or alone when the icon is off.
-fn net_speed(p: &mut Painter, cell: RectF, icon: Option<(char, Rgba)>, rates: (f64, f64), theme: &Theme, vertical: bool) {
+fn net_speed(p: &mut Painter, cell: RectF, icon: Option<(char, Rgba)>, rates: (f64, f64), theme: &Theme, vertical: bool, clear: bool) {
     let (down, up) = super::net::speed_lines(rates);
     let (spot, rest, align) = if vertical {
         let top = if icon.is_some() { TRAY_W } else { 0.0 };
@@ -1256,20 +1255,25 @@ fn net_speed(p: &mut Painter, cell: RectF, icon: Option<(char, Rgba)>, rates: (f
         (spot, RectF { x, w: text_w + 1.0, ..cell }, Align::Left)
     };
     if let Some((glyph, color)) = icon {
-        p.icon(glyph, spot, MIC_ICON, color);
+        system_glyph(p, glyph, spot, MIC_ICON, color, clear);
     }
     let st = TextStyle { size: SPEED_TEXT, color: theme.text, align, ..TextStyle::default() };
     let (mid, line) = (rest.y + rest.h / 2.0, SPEED_TEXT + 3.0);
-    p.text(&down, RectF { y: mid - line, h: line, ..rest }, &st);
-    p.text(&up, RectF { y: mid, h: line, ..rest }, &TextStyle { color: theme.subtext, ..st.clone() });
+    system_text(p, &down, RectF { y: mid - line, h: line, ..rest }, &st, clear);
+    system_text(p, &up, RectF { y: mid, h: line, ..rest }, &TextStyle { color: theme.subtext, ..st.clone() }, clear);
 }
 
-fn clock(p: &mut Painter, cell: RectF, theme: &Theme, (time, date): &(String, String)) {
-    let st = TextStyle { size: TEXT_SIZE, color: theme.text, align: Align::Center, ..TextStyle::default() };
-    let sub = TextStyle { color: theme.subtext, ..st.clone() };
-    let mid = cell.y + cell.h / 2.0;
-    p.text(time, RectF { y: mid - LINE_H, h: LINE_H, ..cell }, &st);
-    p.text(date, RectF { y: mid, h: LINE_H, ..cell }, &sub);
+fn clock(p: &mut Painter, cell: RectF, theme: &Theme, time: DockTime, narrow: bool, clear: bool) {
+    let st = TextStyle {
+        size: if narrow { (cell.w / 3.4).min(11.5) } else { 12.5 },
+        weight: 600,
+        mono: true,
+        color: status_ink(theme, clear),
+        align: Align::Center,
+        ellipsis: false,
+        ..TextStyle::default()
+    };
+    system_text(p, time.as_str(), RectF { y: cell.y + (cell.h - LINE_H) / 2.0, h: LINE_H, ..cell }, &st, clear);
 }
 
 #[cfg(test)]
@@ -1293,19 +1297,6 @@ mod tests {
     fn a_full_width_dock_lies_flat_on_the_edge_with_square_corners() {
         assert_eq!(flat(true, 8.0), (0.0, 0.0), "like Windows' own taskbar (#37)");
         assert_eq!(flat(false, 8.0), (8.0, DOCK_RADIUS));
-    }
-
-    #[test]
-    fn the_speaker_shows_the_level_in_waves_and_a_cross_when_muted() {
-        let at = |level, muted| Sound::of(level, muted).glyph();
-        assert_eq!(at(0.5, true), GLYPH_SOUND_MUTED);
-        assert_eq!(at(0.0, false), GLYPH_SOUND[0]);
-        assert_eq!(at(0.2, false), GLYPH_SOUND[1]);
-        assert_eq!(at(0.5, false), GLYPH_SOUND[2]);
-        assert_eq!(at(1.0, false), GLYPH_SOUND[3]);
-        // A level the glyph can't show doesn't count as a change.
-        assert_eq!(Sound::of(0.50, false), Sound::of(0.52, false));
-        assert_ne!(Sound::of(0.50, false), Sound::of(0.50, true));
     }
 
     #[test]
@@ -1397,6 +1388,36 @@ mod tests {
                             assert!(r.x > cell.x && r.x + r.w < cell.x + cell.w);
                             assert!(r.y > cell.y && r.y + r.h < cell.y + cell.h);
                         }
+                    }
+                }
+            }
+        }
+    }
+
+
+    #[test]
+    fn status_group_keeps_tray_anchor_and_correct_dock_hits_across_dpis() {
+        let window = RectI { left: -2100, top: -270, right: -800, bottom: 800 };
+        for vertical in [false, true] {
+            let items = Contents { tasks: 8, tray: 2, chevron: true, battery: true, clock: true, desktop: true, ..Contents::default() };
+            let parts = layout_dock(48.0, 640.0, vertical, items, BUTTON_W).moved(12.0, 18.0);
+            let hits = hits_of(&parts, vertical);
+            let target = [
+                (parts.chevron.unwrap(), BarHit::Chevron),
+                (parts.tray[1], BarHit::Tray(1)),
+                (parts.battery.unwrap(), BarHit::Battery),
+                (parts.clock.unwrap(), BarHit::Clock),
+                (parts.desktop.unwrap(), BarHit::Desktop),
+            ];
+            for scale in [1.0, 1.25, 1.5, 2.0] {
+                for (cell, hit) in target {
+                    let rect = cell_on_screen(window, cell, scale);
+                    let x = (rect.left + rect.right) / 2 - window.left;
+                    let y = (rect.top + rect.bottom) / 2 - window.top;
+                    assert_eq!(hit_at(&hits, x as f32 / scale, y as f32 / scale), Some(hit));
+                    let (got, _) = hits.iter().find(|(_, h)| *h == hit).unwrap();
+                    if hit != BarHit::Desktop {
+                        assert_eq!(cell_on_screen(window, *got, scale), rect);
                     }
                 }
             }
@@ -1562,7 +1583,7 @@ mod tests {
             active,
             flashing: false,
         };
-        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, sound: false, net_speed: true, quick: false, battery: true, clock: true, desktop: true };
+        let contents = Contents { no_start: false, search: true, tasks: 8, tray: 0, chevron: true, mic: true, lang: true, net: true, net_speed: true, quick: false, battery: true, clock: true, desktop: true };
         let w = layout_dock(THICK, 1200.0, false, contents, BUTTON_W).len.ceil();
         let lens = lens(w);
         let thick = THICK + lens.swell();
@@ -1580,7 +1601,7 @@ mod tests {
             ];
             let theme = Theme::default();
             let scene = BarScene {
-                clock: Some(super::super::clock::clock_text()),
+                clock: DockTime::new(16, 28),
                 accent: theme.accent,
                 hover: None,
                 search: true,
@@ -1591,7 +1612,6 @@ mod tests {
                 battery: Some((84, false)),
                 net: Some(Net::Wifi(Some(3))),
                 net_rates: Some((250.0, 125.0)),
-                sound: Some(Sound::of(0.5, false)),
                 quick: false,
                 tasks,
                 tray: Vec::new(),
@@ -1600,7 +1620,7 @@ mod tests {
                 desktop_line: true,
                 liquid_glass: true,
             };
-            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS };
+            let look = Look { theme: &theme, side: Side::Bottom, lens, hair: 0.5, icons: 1.0, radius: DOCK_RADIUS, clear_ink: true };
             paint(p, &parts, RectF { x: 0.0, y: h - thick, w, h: thick }, &scene, &look);
         });
     }

@@ -21,7 +21,6 @@ Battery opens	バッテリーのクリックで開く
 Behaviour	動作
 Black	ブラック
 Bluetooth	Bluetooth
-Bluetooth devices	Bluetooth デバイス
 Bluetooth is off	Bluetooth はオフです
 Bottom	下
 Brightness	明るさ
@@ -41,15 +40,11 @@ Clicking an item also pastes it where you were typing	項目をクリックす�
 Clipboard	クリップボード
 Clipboard history	クリップボードの履歴
 Clipboard history, screenshots and wallpapers	クリップボードの履歴、スクリーンショット、壁紙
-Clock	時計
-Clock on the dock	ドックの時計
 Close	閉じる
 Close after leaving	離れてから閉じるまで
 Close all windows	すべてのウィンドウを閉じる
 Close window	ウィンドウを閉じる
 Closed corners	閉じたときの角
-Closed height	閉じたときの高さ
-Closed width	閉じたときの幅
 Color filters	カラー フィルター
 Colours of the island	アイランドの色
 Connect	接続
@@ -74,7 +69,6 @@ Drop files here	ここにファイルをドロップ
 Drop pictures, videos or documents here	ここに画像、動画、ドキュメントをドロップ
 Duplicate	複製
 Dynamic Island and dock	Dynamic Island とドック
-Empty pill	空のピル
 Energy saver	省エネ機能
 Every screen	すべての画面
 Extend	拡張
@@ -104,11 +98,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	押したままドラッグ
 How fast the dock moves	ドックが動く速さ
 How large the app icons are	アプリ アイコンの大きさ
-How long the pointer rests before it opens	開くまでポインターを置いておく時間
-How long volume, caps lock… popups stay	音量や Caps Lock などのポップアップの表示時間
 How quickly the island opens and closes	アイランドが開閉する速さ
 How thick the dock is	ドックの太さ
-How thick the line is over maximised windows	最大化ウィンドウ上での線の太さ
 Icon size	アイコンのサイズ
 Icon zoom	アイコンの拡大
 Icons grow under the pointer	ポインターの下のアイコンが大きくなります
@@ -130,7 +121,6 @@ Its settings and history are gone too.	設定と履歴も削除されました�
 Its settings are kept for the next time.	設定は次回のために残してあります。
 Keep on the shelf	シェルフに置く
 Keep password copies	コピーしたパスワードを保持
-Keep pill	ピルのまま
 Keep what you copy	コピーした内容を保持
 Kept in the Tools tab	ツール タブに保存しました
 Language	言語
@@ -153,7 +143,6 @@ Make them… (one PDF for all)	変換先…（PDF は 1 つにまとめます）
 Microphone	マイク
 Microphone in use	マイク使用中
 Microphone is muted	マイクはミュート中
-Microphone mute	マイクのミュート
 Microphone on the dock	ドックのマイク
 Mobile hotspot	モバイル ホットスポット
 Mobile hotspot isn't available on this connection	この接続ではモバイル ホットスポットを使用できません
@@ -206,7 +195,6 @@ Only that screen's	その画面のアプリのみ
 Opacity	不透明度
 Open	開く
 Open PixelPerch when you sign in	サインイン時に PixelPerch を開く
-Open after hovering	ホバーしてから開くまで
 Open config file	構成ファイルを開く
 Open corners	開いたときの角
 Open data folder	データ フォルダーを開く
@@ -232,8 +220,6 @@ PixelPerch isn't in that folder any more	PixelPerch はそのフォルダーに�
 PixelPerch needs Windows 11.	PixelPerch には Windows 11 が必要です。
 PixelPerch's controls on the island, or Windows' quick settings	アイランドの PixelPerch コントロール、または Windows のクイック設定
 PixelPerch's own dock	PixelPerch 独自のドック
-Popup time	ポップアップの表示時間
-Popups	ポップアップ
 Project	投影
 Project page	プロジェクト ページ
 Push the pointer against the edge to bring the dock back	ポインターを端に押し当てるとドックが戻ります
@@ -272,12 +258,10 @@ Show it	ファイルを表示
 Show notch	ノッチを表示
 Show tray icon	トレイアイコンを表示
 Shows when it's muted or in use; a click opens its settings	マイクのミュート中や使用中に表示し、クリックでマイクの設定を開きます
-Shrink to a thin line so it never covers tabs	細い線に縮めて、タブを隠さないようにします
 Side	位置
 Size	サイズ
 Solid when closed	閉じたときは不透明
 Some files are still in use: {}	一部のファイルはまだ使用中です：{}
-Sound	サウンド
 Sound output	サウンド出力
 Space between an island dock and the screen edge	アイランド型ドックと画面端の間隔
 Speakers	スピーカー
@@ -304,7 +288,6 @@ That kind of file can't be converted	その種類のファイルは変換でき�
 That picture couldn't be written	その画像を書き込めませんでした
 The dock sits in the middle of this edge	ドックはこの端の中央に配置されます
 The last ones show here	最近のスクリーンショットがここに表示されます
-The notch already shows the time when nothing is playing	何も再生していないときは、ノッチに時刻が表示されます
 The shelf is full	シェルフがいっぱいです
 The update couldn't be put in place. Nothing has changed.	更新を適用できませんでした。何も変更されていません。
 The update is being fetched again	更新を再取得しています
@@ -316,7 +299,6 @@ Then go to another folder or app and drag them out again	その後、別のフ�
 There is no room for the pictures	画像を保存する空き容量がありません
 There is no room to work in	一時フォルダーを作成できませんでした
 There is no update	更新はありません
-Thin line	細い線
 Thin line thickness	細い線の太さ
 This file can't be made into that format	このファイルはその形式に変換できません
 This file can't be read: {}	このファイルを読み取れません：{}
@@ -349,10 +331,7 @@ Voice access	音声アクセス
 Volume	音量
 Wait for this one first	この処理が終わるまでお待ちください
 Wallpaper	壁紙
-What drops down from the island	アイランドから表示するもの
-What the closed island shows	閉じたアイランドに表示するもの
 What you copy, kept for later	コピーした内容を後で使えるよう保持
-When closed	閉じているとき
 Where PixelPerch goes	PixelPerch のインストール先
 Where things are kept, and the version	データの保存場所とバージョン
 Which monitor shows the island	アイランドを表示するモニター
@@ -424,8 +403,6 @@ Network on the dock	ドックにネットワーク
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi または有線の接続を表示し、クリックで通信速度を表示します
 Network speed always shown	ネットワーク速度を常に表示
 Down and up beside the icon, every second	アイコンの横に下りと上りを毎秒表示
-Sound on the dock	ドックのサウンド
-Its level; a click opens the volume, the wheel over it turns it	音量を表示。クリックで音量を開き、上でホイールを回すと変わります
 Quick settings	クイック設定
 Wired	有線
 Not connected	接続されていません
@@ -443,10 +420,7 @@ Support PixelPerch	PixelPerch を支援
 Start on the dock	ドックにスタート
 Off: the Windows key still opens Start	オフ: Windows キーでスタートは引き続き開きます
 Disconnected	切断されました
-When a network connects or disconnects	ネットワークの接続時と切断時
-Bluetooth devices disconnecting	Bluetooth デバイスの切断
 Frequent	よく使う
 Pinned	ピン留め済み
 Tray icons	トレイアイコン
-Hidden	非表示
 Liquid glass	リキッドガラス

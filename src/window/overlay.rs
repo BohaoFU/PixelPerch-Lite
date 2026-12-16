@@ -7,6 +7,7 @@
 use std::cell::Cell;
 
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Graphics::Gdi::{CreateRectRgn, DeleteObject, SetWindowRgn};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
     CS_HREDRAW, CS_VREDRAW, CreateWindowExW, DefWindowProcW, GWLP_USERDATA, GetWindowLongPtrW, IDC_ARROW, LoadCursorW,
@@ -18,6 +19,7 @@ use windows::core::{PCWSTR, Result, w};
 
 use crate::app::App;
 use crate::events::{WM_APP_EVENT, WM_APP_QUIT};
+use crate::layout::RectI;
 
 pub const CLASS_NAME: PCWSTR = w!("PixelPerchOverlay");
 
@@ -142,6 +144,22 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             return LRESULT(0);
         }
         DefWindowProcW(hwnd, msg, wparam, lparam)
+    }
+}
+
+/// Restricts the overlay to the strip and its modest hit halo in window-local pixels.
+pub fn set_strip_region(hwnd: HWND, rect: Option<RectI>) -> bool {
+    unsafe {
+        let region = rect.map(|r| CreateRectRgn(r.left, r.top, r.right, r.bottom));
+        if region.is_some_and(|h| h.is_invalid()) {
+            return false;
+        }
+        let ok = SetWindowRgn(hwnd, region, true) != 0;
+        if !ok && let Some(h) = region {
+            // Ownership transfers to Windows on success only.
+            let _ = DeleteObject(h.into());
+        }
+        ok
     }
 }
 

@@ -21,7 +21,6 @@ Battery opens	Akku öffnet
 Behaviour	Verhalten
 Black	Schwarz
 Bluetooth	Bluetooth
-Bluetooth devices	Bluetooth-Geräte
 Bluetooth is off	Bluetooth ist aus
 Bottom	Unten
 Brightness	Helligkeit
@@ -41,15 +40,11 @@ Clicking an item also pastes it where you were typing	Ein Klick auf ein Element 
 Clipboard	Zwischenablage
 Clipboard history	Zwischenablageverlauf
 Clipboard history, screenshots and wallpapers	Zwischenablageverlauf, Screenshots und Hintergründe
-Clock	Uhr
-Clock on the dock	Uhr im Dock
 Close	Schließen
 Close after leaving	Schließverzögerung
 Close all windows	Alle Fenster schließen
 Close window	Fenster schließen
 Closed corners	Ecken (geschlossen)
-Closed height	Höhe (geschlossen)
-Closed width	Breite (geschlossen)
 Color filters	Farbfilter
 Colours of the island	Farben der Insel
 Connect	Verbinden
@@ -74,7 +69,6 @@ Drop files here	Dateien hier ablegen
 Drop pictures, videos or documents here	Bilder, Videos oder Dokumente hier ablegen
 Duplicate	Duplizieren
 Dynamic Island and dock	Dynamic Island und Dock
-Empty pill	Leere Pille
 Energy saver	Energiesparmodus
 Every screen	Alle Bildschirme
 Extend	Erweitern
@@ -104,11 +98,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	Gedrückt halten und ziehen
 How fast the dock moves	Wie schnell sich das Dock bewegt
 How large the app icons are	Größe der App-Symbole
-How long the pointer rests before it opens	Verweildauer des Zeigers vor dem Öffnen
-How long volume, caps lock… popups stay	Anzeigedauer der Popups (Lautstärke, Feststelltaste…)
 How quickly the island opens and closes	Wie schnell die Insel öffnet und schließt
 How thick the dock is	Dicke des Docks
-How thick the line is over maximised windows	Dicke der Linie über maximierten Fenstern
 Icon size	Symbolgröße
 Icon zoom	Symbolzoom
 Icons grow under the pointer	Symbole vergrößern sich unter dem Zeiger
@@ -130,7 +121,6 @@ Its settings and history are gone too.	Einstellungen und Verlauf wurden ebenfall
 Its settings are kept for the next time.	Die Einstellungen bleiben für das nächste Mal erhalten.
 Keep on the shelf	In der Ablage behalten
 Keep password copies	Kopierte Kennwörter behalten
-Keep pill	Pille behalten
 Keep what you copy	Kopiertes behalten
 Kept in the Tools tab	Im Tab „Tools“ gespeichert
 Language	Sprache
@@ -153,7 +143,6 @@ Make them… (one PDF for all)	Umwandeln in… (ein PDF für alle)
 Microphone	Mikrofon
 Microphone in use	Mikrofon wird verwendet
 Microphone is muted	Mikrofon stummgeschaltet
-Microphone mute	Mikrofon stumm
 Microphone on the dock	Mikrofon im Dock
 Mobile hotspot	Mobiler Hotspot
 Mobile hotspot isn't available on this connection	Mobiler Hotspot ist bei dieser Verbindung nicht verfügbar
@@ -206,7 +195,6 @@ Only that screen's	Nur die dieses Bildschirms
 Opacity	Deckkraft
 Open	Öffnen
 Open PixelPerch when you sign in	PixelPerch bei der Anmeldung öffnen
-Open after hovering	Öffnungsverzögerung
 Open config file	Konfigurationsdatei öffnen
 Open corners	Ecken (offen)
 Open data folder	Datenordner öffnen
@@ -232,8 +220,6 @@ PixelPerch isn't in that folder any more	PixelPerch ist nicht mehr in diesem Ord
 PixelPerch needs Windows 11.	PixelPerch erfordert Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings	PixelPerch-Steuerelemente in der Insel oder die Schnelleinstellungen von Windows
 PixelPerch's own dock	Das eigene Dock von PixelPerch
-Popup time	Popup-Dauer
-Popups	Popups
 Project	Projizieren
 Project page	Projektseite
 Push the pointer against the edge to bring the dock back	Zeiger an den Rand drücken, um das Dock zurückzuholen
@@ -272,12 +258,10 @@ Show it	Anzeigen
 Show notch	Notch anzeigen
 Show tray icon	Tray-Symbol anzeigen
 Shows when it's muted or in use; a click opens its settings	Bei Stummschaltung oder Nutzung sichtbar. Ein Klick öffnet die Mikrofoneinstellungen
-Shrink to a thin line so it never covers tabs	Schrumpft zu einer dünnen Linie, damit sie keine Tabs verdeckt
 Side	Seite
 Size	Größe
 Solid when closed	Deckend, wenn geschlossen
 Some files are still in use: {}	Einige Dateien werden noch verwendet: {}
-Sound	Sound
 Sound output	Audioausgabe
 Space between an island dock and the screen edge	Abstand zwischen Insel-Dock und Bildschirmrand
 Speakers	Lautsprecher
@@ -304,7 +288,6 @@ That kind of file can't be converted	Dieser Dateityp kann nicht konvertiert werd
 That picture couldn't be written	Das Bild konnte nicht geschrieben werden
 The dock sits in the middle of this edge	Das Dock sitzt mittig an diesem Rand
 The last ones show here	Hier erscheinen Ihre letzten Screenshots
-The notch already shows the time when nothing is playing	Die Notch zeigt bereits die Uhrzeit, wenn nichts läuft
 The shelf is full	Die Ablage ist voll
 The update couldn't be put in place. Nothing has changed.	Das Update konnte nicht eingespielt werden. Es hat sich nichts geändert.
 The update is being fetched again	Das Update wird erneut geladen
@@ -316,7 +299,6 @@ Then go to another folder or app and drag them out again	Dann in einen anderen O
 There is no room for the pictures	Kein Platz für die Bilder
 There is no room to work in	Temporärer Ordner konnte nicht erstellt werden
 There is no update	Kein Update vorhanden
-Thin line	Dünne Linie
 Thin line thickness	Dicke der Linie
 This file can't be made into that format	Diese Datei kann nicht in dieses Format umgewandelt werden
 This file can't be read: {}	Diese Datei kann nicht gelesen werden: {}
@@ -349,10 +331,7 @@ Voice access	Sprachzugriff
 Volume	Lautstärke
 Wait for this one first	Erst diesen Vorgang abwarten
 Wallpaper	Hintergrund
-What drops down from the island	Was aus der Insel herunterklappt
-What the closed island shows	Was die geschlossene Insel zeigt
 What you copy, kept for later	Was Sie kopieren, für später aufbewahrt
-When closed	Im geschlossenen Zustand
 Where PixelPerch goes	Installationsordner für PixelPerch
 Where things are kept, and the version	Speicherort und Version
 Which monitor shows the island	Welcher Bildschirm die Insel zeigt
@@ -424,8 +403,6 @@ Network on the dock	Netzwerk im Dock
 Wi-Fi or cable; a click shows how fast it is	WLAN oder LAN. Klicken Sie für die Übertragungsrate
 Network speed always shown	Netzwerkgeschwindigkeit immer anzeigen
 Down and up beside the icon, every second	Download und Upload neben dem Symbol, jede Sekunde
-Sound on the dock	Lautsprecher im Dock
-Its level; a click opens the volume, the wheel over it turns it	Zeigt die Lautstärke; ein Klick öffnet sie, das Mausrad darüber ändert sie
 Quick settings	Schnelleinstellungen
 Wired	Kabel
 Not connected	Nicht verbunden
@@ -443,10 +420,7 @@ Support PixelPerch	PixelPerch unterstützen
 Start on the dock	Start auf dem Dock
 Off: the Windows key still opens Start	Aus: Die Windows-Taste öffnet Start weiterhin
 Disconnected	Getrennt
-When a network connects or disconnects	Wenn ein Netzwerk verbunden oder getrennt wird
-Bluetooth devices disconnecting	Bluetooth-Geräte werden getrennt
 Frequent	Häufig
 Pinned	Angeheftet
 Tray icons	Tray-Symbole
-Hidden	Ausgeblendet
 Liquid glass	Flüssiges Glas

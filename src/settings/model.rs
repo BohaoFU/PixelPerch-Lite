@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, Dodge, FollowMode, Idle, PANELS, Shape, with_panel};
+use crate::config::{Backdrop, Rgba, BarApps, BatteryOpens, QuickButton, StartLogo, BarEdge, BarHide, BarMonitors, BarShape, BarSpeed, BarWidth, Config, FollowMode, PANELS, Shape, with_panel};
 use crate::i18n::Lang;
 use crate::layout::{OPEN_WIDTH_MIN, SLIM_H_MAX, SLIM_H_MIN};
 use crate::panels::PanelId;
@@ -117,57 +117,39 @@ pub fn pages() -> Vec<Page> {
             glyph: '\u{E713}',
             subtitle: k!("Startup, updates and where the island shows"),
             colour: Rgba(0x8A, 0x8F, 0x98, 0xFF),
-            rows: vec![
-                row(k!("Start with Windows"), k!("Open PixelPerch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
-                row(k!("Look for updates"), k!("On GitHub, every 10 minutes; they are installed when you say so"), toggle("general", "updates", |c| c.general.updates)),
-                row(
-                    k!("Show tray icon"),
-                    k!("Without it, right-click the island for Settings and Quit"),
-                    toggle("general", "show_tray_icon", |c| c.general.show_tray_icon),
-                ),
-                row(
-                    k!("Screen"),
-                    k!("Which monitor shows the island"),
-                    Control::Choice {
-                        table: "general",
-                        key: "follow",
-                        options: &[("follow", k!("Follow mouse")), ("primary", k!("Main screen"))],
-                        get: |c| match c.general.follow {
-                            FollowMode::Primary => "primary",
-                            _ => "follow",
+            rows: {
+                let mut rows = vec![
+                    row(k!("Start with Windows"), k!("Open PixelPerch when you sign in"), toggle("general", "start_with_windows", |c| c.general.start_with_windows)),
+                ];
+                if crate::update::HAS_FEED && !crate::store::STORE {
+                    rows.push(row(k!("Look for updates"), k!("On GitHub, every 10 minutes; they are installed when you say so"), toggle("general", "updates", |c| c.general.updates)));
+                }
+                rows.extend([
+                    row(
+                        k!("Show tray icon"),
+                        k!("Without it, right-click the island for Settings and Quit"),
+                        toggle("general", "show_tray_icon", |c| c.general.show_tray_icon),
+                    ),
+                    row(
+                        k!("Screen"),
+                        k!("Which monitor shows the island"),
+                        Control::Choice {
+                            table: "general",
+                            key: "follow",
+                            options: &[("follow", k!("Follow mouse")), ("primary", k!("Main screen"))],
+                            get: |c| match c.general.follow {
+                                FollowMode::Primary => "primary",
+                                _ => "follow",
+                            },
                         },
-                    },
-                ).apart(),
-                row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
-                row(
-                    k!("Over maximised windows"),
-                    k!("Shrink to a thin line so it never covers tabs"),
-                    Control::Choice {
-                        table: "island",
-                        key: "dodge",
-                        options: &[("slim", k!("Thin line")), ("off", k!("Keep pill"))],
-                        get: |c| if c.island.dodge == Dodge::Slim { "slim" } else { "off" },
-                    },
-                ),
-                row(k!("Keep room for the island"), k!("Maximised and snapped windows stop below it"), toggle("island", "reserve", |c| c.island.reserve)),
-                row(k!("Thin line thickness"), k!("How thick the line is over maximised windows"), slider("island", "slim_h", SLIM_H_MIN, SLIM_H_MAX, 1.0, "", |c| c.island.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX))),
-                row(
-                    k!("When closed"),
-                    k!("What the closed island shows"),
-                    Control::Choice {
-                        table: "island",
-                        key: "idle",
-                        options: &[("clock", k!("Clock")), ("line", k!("Thin line")), ("pill", k!("Empty pill")), ("hidden", k!("Hidden"))],
-                        get: |c| match c.island.idle {
-                            Idle::Clock => "clock",
-                            Idle::Line => "line",
-                            Idle::Pill => "pill",
-                            Idle::Hidden => "hidden",
-                        },
-                    },
-                ).apart(),
-                row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
-            ],
+                    ).apart(),
+                    row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
+                    row(k!("Keep room for the island"), k!("Maximised and snapped windows stop below it"), toggle("island", "reserve", |c| c.island.reserve)),
+                    row(k!("Thin line thickness"), "", slider("island", "slim_h", SLIM_H_MIN, SLIM_H_MAX, 1.0, "", |c| c.island.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX))),
+                    row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
+                ]);
+                rows
+            },
         },
         Page {
             title: k!("Appearance"),
@@ -197,8 +179,6 @@ pub fn pages() -> Vec<Page> {
                         get: |c| if c.island.shape == Shape::Hanging { "hanging" } else { "floating" },
                     },
                 ),
-                row(k!("Closed width"), "", slider("island", "collapsed_w", 140.0, 320.0, 2.0, "", |c| c.island.collapsed_w)).apart(),
-                row(k!("Closed height"), "", slider("island", "collapsed_h", 26.0, 44.0, 1.0, "", |c| c.island.collapsed_h)),
                 row(k!("Open width"), "", slider("island", "expanded_w", OPEN_WIDTH_MIN, 800.0, 10.0, "", |c| c.island.expanded_w)),
                 row(k!("Open height"), "", slider("island", "expanded_h", 200.0, 400.0, 10.0, "", |c| c.island.expanded_h)),
                 row(k!("Closed corners"), "", slider("island", "radius_collapsed", 4.0, 22.0, 1.0, "", |c| c.island.radius_collapsed)).apart(),
@@ -212,24 +192,7 @@ pub fn pages() -> Vec<Page> {
             subtitle: k!("How quickly the island opens and closes"),
             colour: Rgba(0xF5, 0x82, 0x2A, 0xFF),
             rows: vec![
-                row(k!("Open after hovering"), k!("How long the pointer rests before it opens"), slider("island", "hover_delay_ms", 0.0, 1000.0, 50.0, " ms", |c| c.island.hover_delay_ms as f32)),
                 row(k!("Close after leaving"), "", slider("island", "collapse_delay_ms", 100.0, 1500.0, 50.0, " ms", |c| c.island.collapse_delay_ms as f32)),
-                row(k!("Popup time"), k!("How long volume, caps lock… popups stay"), slider("popups", "duration_ms", 800.0, 5000.0, 100.0, " ms", |c| c.popups.duration_ms as f32)),
-            ],
-        },
-        Page {
-            title: k!("Popups"),
-            glyph: '\u{E7E7}',
-            subtitle: k!("What drops down from the island"),
-            colour: Rgba(0x7C, 0x5C, 0xF5, 0xFF),
-            rows: vec![
-                row(k!("Volume"), "", toggle("popups", "volume", |c| c.popups.volume)),
-                row(k!("Microphone mute"), "", toggle("popups", "mic", |c| c.popups.mic)),
-                row(k!("Caps Lock"), "", toggle("popups", "caps_lock", |c| c.popups.caps_lock)),
-                row(k!("Brightness"), "", toggle("popups", "brightness", |c| c.popups.brightness)),
-                row(k!("Bluetooth devices"), "", toggle("popups", "bluetooth", |c| c.popups.bluetooth)),
-                row(k!("Bluetooth devices disconnecting"), "", toggle("popups", "bluetooth_gone", |c| c.popups.bluetooth_gone)),
-                row(k!("Wi-Fi"), k!("When a network connects or disconnects"), toggle("popups", "wifi", |c| c.popups.wifi)),
             ],
         },
         Page {
@@ -360,7 +323,6 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Microphone on the dock"), k!("Shows when it's muted or in use; a click opens its settings"), toggle("taskbar", "mic", |c| c.taskbar.mic)),
                 row(k!("Network on the dock"), k!("Wi-Fi or cable; a click shows how fast it is"), toggle("taskbar", "network", |c| c.taskbar.network)),
                 row(k!("Network speed always shown"), k!("Down and up beside the icon, every second"), toggle("taskbar", "net_speed", |c| c.taskbar.net_speed)),
-                row(k!("Sound on the dock"), k!("Its level; a click opens the volume, the wheel over it turns it"), toggle("taskbar", "sound", |c| c.taskbar.sound)),
                 row(k!("Keyboard language"), k!("Shown when you have more than one; a click switches"), toggle("taskbar", "language", |c| c.taskbar.language)),
                 row(
                     k!("Battery opens"),
@@ -386,7 +348,6 @@ pub fn pages() -> Vec<Page> {
                         },
                     },
                 ),
-                row(k!("Clock on the dock"), k!("The notch already shows the time when nothing is playing"), toggle("taskbar", "clock", |c| c.taskbar.clock)),
                 row(k!("Volume with the wheel"), k!("Scroll over the dock to turn the volume"), toggle("taskbar", "wheel_volume", |c| c.taskbar.wheel_volume)),
                 row(k!("Show desktop"), "Win+D", toggle("taskbar", "desktop", |c| c.taskbar.desktop)),
                 row(k!("Separator before Show desktop"), "", toggle("taskbar", "desktop_line", |c| c.taskbar.desktop_line)),
@@ -528,7 +489,7 @@ mod tests {
             .collect();
         assert_eq!(
             keys,
-            ["enabled", "shape", "liquid_glass", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "tray", "start_logo", "start", "search", "mic", "network", "net_speed", "sound", "language", "battery", "quick", "clock", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
+            ["enabled", "shape", "liquid_glass", "width", "edge", "autohide", "hide", "under", "monitors", "apps", "tray", "start_logo", "start", "search", "mic", "network", "net_speed", "language", "battery", "quick", "wheel_volume", "desktop", "desktop_line", "zoom", "speed", "height", "icons", "gap"]
         );
     }
 
@@ -559,11 +520,12 @@ mod tests {
 
     #[test]
     fn rows_are_grouped_into_cards() {
-        assert_eq!(cards_of("General"), [0..3, 3..8, 8..9, 9..10]);
+        let before = if crate::update::HAS_FEED && !crate::store::STORE { 3 } else { 2 };
+        assert_eq!(cards_of("General"), [0..before, before..before + 4, before + 4..before + 5]);
         // The theme cards stand alone; sizes and corners each have their own card.
-        assert_eq!(cards_of("Appearance"), [0..1, 1..5, 5..9, 9..12]);
+        assert_eq!(cards_of("Appearance"), [0..1, 1..7, 7..10]);
         let behaviour = cards_of("Behaviour");
-        assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..3));
+        assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..1));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);
         let tabs = cards_of("Tabs");
         assert_eq!(tabs, [0..PANELS.len(), PANELS.len()..PANELS.len() + 2]);

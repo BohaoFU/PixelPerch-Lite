@@ -102,10 +102,17 @@ impl TabSlide {
 
 /// Draws tab icons centred in the top row (the active one bright with a dot
 /// under it) and returns the remaining area.
-pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, hits: &mut Vec<HitRegion>) -> RectF {
+pub fn draw_tabs(p: &mut Painter, full: RectF, order: &[PanelId], active: PanelId, marker: Option<Marker>, glass: bool, hits: &mut Vec<HitRegion>) -> RectF {
     let (mut x, step) = row(full, order.len());
     let y = full.y + (TAB_ROW_HEIGHT - TAB_SIZE) / 2.0 + 4.0;
     let theme = p.theme.clone();
+    if glass && !order.is_empty() && step > 0.0 {
+        let shell = RectF { x: x - 3.0, y: y - 1.0, w: step * order.len() as f32 + 6.0, h: TAB_SIZE + 2.0 };
+        let fill = crate::render::liquid::toolbar_glass(&theme);
+        p.sheen(shell, shell.h / 2.0, fill, 18);
+        p.round_rect(shell, shell.h / 2.0, fill);
+        p.gradient_outline(shell, shell.h / 2.0, 0.7, &crate::render::liquid::CARD_RIM);
+    }
     let left = x;
     for (index, &id) in order.iter().enumerate() {
         let r = RectF { x, y, w: step, h: TAB_SIZE };

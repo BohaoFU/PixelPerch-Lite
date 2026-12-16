@@ -31,8 +31,11 @@ pub mod numkeys;
 pub mod peek;
 mod peekbar;
 mod quick;
+mod switch;
+mod handoff;
 pub mod pins;
 pub mod tasks;
+mod status;
 mod tip;
 pub mod tray;
 mod traybar;
@@ -61,8 +64,8 @@ use windows::Win32::System::SystemServices::{GUID_ACDC_POWER_SOURCE, GUID_BATTER
 use windows::Win32::UI::Input::KeyboardAndMouse::{TME_HOVER, TME_LEAVE, TRACKMOUSEEVENT, TRACKMOUSEEVENT_FLAGS, TrackMouseEvent, VK_LWIN};
 
 use windows::Win32::UI::WindowsAndMessaging::{
-    DEVICE_NOTIFY_WINDOW_HANDLE, HSHELL_GETMINRECT, HWND_BROADCAST, KillTimer, PBT_POWERSETTINGCHANGE, PostMessageW, RegisterWindowMessageW, SPI_SETWORKAREA, SetTimer, WM_CLOSE, WM_SETTINGCHANGE, WM_LBUTTONUP, WM_MBUTTONUP,
-    WM_CAPTURECHANGED, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_POWERBROADCAST, WM_RBUTTONUP, WM_TIMER,
+    DEVICE_NOTIFY_WINDOW_HANDLE, HSHELL_GETMINRECT, HWND_BROADCAST, KillTimer, PBT_APMRESUMEAUTOMATIC, PBT_POWERSETTINGCHANGE, PostMessageW, RegisterWindowMessageW, SPI_SETWORKAREA, SetTimer, WM_CLOSE, WM_SETTINGCHANGE, WM_LBUTTONUP, WM_MBUTTONUP,
+    WM_CANCELMODE, WM_CAPTURECHANGED, WM_TIMECHANGE, WM_DESTROY, WM_MBUTTONDOWN, WM_RBUTTONDOWN, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_POWERBROADCAST, WM_RBUTTONUP, WM_TIMER,
 };
 
 use windows::core::w;
@@ -76,7 +79,7 @@ use crate::log;
 use crate::monitors::{self, MonitorInfo};
 use crate::render::device::RenderDevice;
 use crate::ui::painter::TextCache;
-use bar::{Bar, BarHit, BarScene, Mic, Net, Sound};
+use bar::{Bar, BarHit, BarScene, Mic, Net};
 use geometry::Side;
 use hide::Place;
 use tasks::{ShellEvent, TaskList};
@@ -166,9 +169,6 @@ enum Deferred {
     Battery,
     /// The microphone was muted or unmuted, or is another one now.
     Mic,
-    /// The volume changed (level, muted), or the speaker may be another
-    /// one (`None`: read it again).
-    Sound(Option<(f32, bool)>),
     /// Windows' own taskbar pins changed.
     Pins,
     /// The network connection changed.
@@ -264,16 +264,14 @@ struct Host {
     hover: Option<(isize, BarHit)>,
     /// Whether the microphone is muted; `None` without one.
     mic: Option<bool>,
-    /// The speaker as its button last showed it; `None` without one.
-    sound: Option<Sound>,
+    /// Cached local time, updated on the minute or on a system clock change.
+    clock: status::DockTime,
     /// The keyboard language as last drawn; `None` with only one.
     lang: Option<lang::LangLabel>,
     /// (percent, charging) as last drawn; `None` without a battery.
     battery: Option<(u8, bool)>,
-    /// Windows' quick settings had focus as the battery was pressed.
-    quick_was_open: bool,
-    /// Whether Windows' Search was open when its button was pressed.
-    search_was_open: bool,
+    /// A single user's press and any resulting shell-panel hand-off.
+    handoff: handoff::HandOff,
     /// The network as its button last showed it.
     net: Net,
     /// The network's speed, while its popup shows.
@@ -352,7 +350,6 @@ fn run(job: Deferred) {
         Deferred::AnimDone(key) => slot.iter_mut().for_each(|h| h.on_anim_done(key)),
         Deferred::Battery => slot.iter_mut().for_each(Host::refresh_battery),
         Deferred::Mic => slot.iter_mut().for_each(Host::refresh_mic),
-        Deferred::Sound(now) => slot.iter_mut().for_each(|h| h.refresh_sound(now)),
         Deferred::Shell(code, lp) => slot.iter_mut().for_each(|h| h.on_shell(code, lp)),
         Deferred::Window(w) => slot.iter_mut().for_each(|h| h.on_window(w)),
         Deferred::Close(w) => slot.iter_mut().for_each(|h| h.on_close(w)),
@@ -375,6 +372,7 @@ fn sync_slot(slot: &mut Option<Host>, cfg: &Config, dev: &RenderDevice, tx: &Eve
         && Some(h.mode) == want
         && same_bars(&h.cfg, &cfg.taskbar)
     {
+        h.handoff.cancel();
         let pins_changed = h.cfg.pinned != cfg.taskbar.pinned;
         h.cfg = cfg.taskbar.clone();
         PACE.with(|p| p.set(h.cfg.speed.pace()));
@@ -404,11 +402,7 @@ pub fn on_event(e: &AppEvent) {
     match e {
         AppEvent::TrayChanged => run(Deferred::Tray),
         AppEvent::MicMuted(_) => run(Deferred::Mic),
-        AppEvent::AudioDeviceChanged => {
-            run(Deferred::Mic);
-            run(Deferred::Sound(None));
-        }
-        AppEvent::Volume { level, muted } => run(Deferred::Sound(Some((*level, *muted)))),
+        AppEvent::AudioDeviceChanged => run(Deferred::Mic),
         _ => {}
     }
 }
@@ -445,6 +439,9 @@ pub(super) fn paused() -> bool {
 
 /// Window procedure hook for every taskbar window.
 pub fn route(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
+    if msg == WM_DESTROY {
+        handoff::clear(hwnd);
+    }
     if BUSY.get() {
         if msg == WM_TIMER && wp.0 == TIMER_CLOCK {
             QUEUE.with_borrow_mut(|q| q.push_back(Deferred::Clock));
@@ -521,11 +518,10 @@ impl Host {
             kept: Vec::new(),
             hover: None,
             mic: mic_muted(),
-            sound: speaker(),
+            clock: dock_time(),
             lang: shown_lang(cfg.taskbar.language),
             battery: crate::controls::system::battery(),
-            quick_was_open: false,
-            search_was_open: false,
+            handoff: handoff::HandOff::default(),
             net: net::link(),
             speed: None,
             live: None,
@@ -751,7 +747,7 @@ impl Host {
         let tasks = self.task_cells(i);
         let (tray, chevron) = self.tray_scene(i);
         BarScene {
-            clock: self.cfg.clock.then(|| if self.side.is_vertical() { clock::clock_text_short() } else { clock::clock_text() }),
+            clock: self.clock,
             accent: self.theme.accent,
             hover: self.hover.filter(|(h, _)| *h == hwnd.0 as isize).map(|(_, p)| p),
             search: self.cfg.search,
@@ -762,7 +758,6 @@ impl Host {
             battery: self.battery,
             net: self.cfg.network.then_some(self.net),
             net_rates: self.live.as_ref().map(|l| l.rates),
-            sound: self.sound.filter(|_| self.cfg.sound),
             quick: self.cfg.quick.shows(self.battery.is_some()),
             tasks,
             tray,
@@ -836,19 +831,6 @@ impl Host {
         }
     }
 
-    /// Redraws only when the speaker's glyph would change.
-    fn refresh_sound(&mut self, now: Option<(f32, bool)>) {
-        self.update_sound_tip(now);
-        let now = match now {
-            Some((level, muted)) => Some(Sound::of(level, muted)),
-            None => speaker(),
-        };
-        if now != self.sound {
-            self.sound = now;
-            self.redraw_all();
-        }
-    }
-
     /// Redraws only when the battery changed (its cell can come or go).
     fn refresh_battery(&mut self) {
         let now = crate::controls::system::battery();
@@ -870,11 +852,11 @@ impl Host {
     fn tick(&mut self) {
         // Explorer may have taken its strip back without a word.
         self.keep_space();
-        self.battery = crate::controls::system::battery();
-        self.lang = shown_lang(self.cfg.language);
-        // Signal bars change without a word from Windows.
-        self.net = net::link();
-        self.redraw_all();
+        let (time, battery, lang, link) = (dock_time(), crate::controls::system::battery(), shown_lang(self.cfg.language), net::link());
+        if (time, battery, &lang, link) != (self.clock, self.battery, &self.lang, self.net) {
+            (self.clock, self.battery, self.lang, self.net) = (time, battery, lang, link);
+            self.redraw_all();
+        }
         self.arm_clock();
     }
 
@@ -892,6 +874,7 @@ impl Host {
         // Also called as the front window moves: the rest is only for a new one.
         let front = winwatch::foreground();
         if front != self.front {
+            self.handoff.note_front_change(self.front);
             self.front = front;
             self.bars.iter().for_each(Bar::raise_strip);
             self.recheck_tray_settings();
@@ -914,6 +897,7 @@ impl Host {
     }
 
     fn on_displays_changed(&mut self) {
+        self.handoff.cancel();
         let all = monitors::enumerate();
         let wanted = geometry::wanted_monitors(&all, self.cfg.monitors);
         let ids: Vec<String> = self.bars.iter().map(|b| b.monitor.id.clone()).collect();
@@ -1170,6 +1154,9 @@ impl Host {
     }
 
     fn on_message(&mut self, hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> Option<LRESULT> {
+        if matches!(msg, WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_CANCELMODE | WM_APP_NUMBER) {
+            self.handoff.cancel();
+        }
         if self.flyout.as_ref().is_some_and(|f| f.flyout.hwnd == hwnd) {
             return self.on_flyout(msg, wp, lp);
         }
@@ -1177,6 +1164,13 @@ impl Host {
             return self.on_peek(msg, lp);
         }
         let i = self.bar_index(hwnd)?;
+        if matches!(msg, WM_LBUTTONDOWN | WM_LBUTTONDBLCLK | WM_LBUTTONUP) {
+            handoff::count(hwnd, msg);
+        }
+        if matches!(msg, WM_LBUTTONDOWN | WM_LBUTTONDBLCLK) && self.bars[i].hiding.place() == Place::Out {
+            let (x, y) = point(lp);
+            self.handoff.press(hwnd, self.bars[i].hit(x, y), self.cfg.battery);
+        }
         if msg != 0 && msg == SHELL_MSG.get() {
             if wp.0 as u32 == HSHELL_GETMINRECT {
                 return Some(self.min_rect(lp.0));
@@ -1196,14 +1190,16 @@ impl Host {
             WM_TIMER if wp.0 == peekbar::TIMER_PEEK => self.on_peek_timer(i),
             WM_TIMER if wp.0 == peekbar::TIMER_AIM => self.on_aim_timer(i),
             WM_TIMER if wp.0 == TIMER_LENS => self.on_lens_timer(i),
+            WM_TIMER if wp.0 == handoff::TIMER => self.switch_tick(i),
             WM_APP_NUMBER => self.on_number(wp.0, lp.0 != 0),
             WM_APP_PINS => self.on_windows_pins(),
             WM_APP_NET => self.on_net_changed(),
             WM_TIMER if wp.0 == TIMER_NET => self.on_speed_timer(),
             WM_TIMER if wp.0 == TIMER_NET_LIVE => self.on_live_timer(),
             // The end of a drag isn't a click.
-            WM_LBUTTONUP if self.end_press() => {}
+            WM_LBUTTONUP if self.end_press() => self.handoff.cancel(),
             WM_CAPTURECHANGED => {
+                self.handoff.cancel();
                 self.end_press();
             }
             WM_TIMER if wp.0 == TIMER_LOOK => self.on_look_timer(hwnd),
@@ -1229,8 +1225,6 @@ impl Host {
             WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_MBUTTONUP | WM_RBUTTONUP if self.bars[i].hiding.place() != Place::Out => {}
             WM_LBUTTONDOWN => {
                 let (x, y) = point(lp);
-                self.quick_was_open = matches!(self.bars[i].hit(x, y), Some(BarHit::Battery | BarHit::Quick | BarHit::Sound)) && quick::is_open();
-                self.search_was_open = self.bars[i].hit(x, y) == Some(BarHit::Search) && winwatch::search_is_open();
                 self.on_press(i, x, y);
             }
             WM_MOUSEMOVE => {
@@ -1257,7 +1251,11 @@ impl Host {
             WM_LBUTTONUP => {
                 self.tip.hide();
                 let (x, y) = point(lp);
-                match self.bars[i].hit(x, y) {
+                let hit = self.bars[i].hit(x, y);
+                if self.switch_click(i, hit) {
+                    return Some(LRESULT(0));
+                }
+                match hit {
                     Some(BarHit::Tray(k)) => self.click_tray(i, k, msg),
                     Some(BarHit::Chevron) => self.toggle_overflow(i),
                     Some(h @ BarHit::Task(g)) => {
@@ -1267,8 +1265,7 @@ impl Host {
                     Some(BarHit::More) => self.more_menu(i),
                     Some(BarHit::Lang) => self.lang_menu(i),
                     Some(BarHit::Net) => self.toggle_speed(i),
-                    Some(BarHit::Search) if self.search_was_open => winwatch::close_search(),
-                    Some(h) => click(h, &self.tx, self.cfg.battery, self.quick_was_open),
+                    Some(h) => click(h, &self.tx, self.cfg.battery),
                     None => {}
                 }
             }
@@ -1280,8 +1277,8 @@ impl Host {
                     self.launch_group(&group);
                 }
             }
-            // Over the speaker the wheel always turns the volume, as on Windows' bar.
-            WM_MOUSEWHEEL if self.cfg.wheel_volume || self.hover.is_some_and(|(_, p)| p == BarHit::Sound) => turn_volume((wp.0 >> 16) as u16 as i16),
+            // Keep the independent whole-dock wheel shortcut if enabled.
+            WM_MOUSEWHEEL if self.cfg.wheel_volume => turn_volume((wp.0 >> 16) as u16 as i16),
             WM_RBUTTONUP => {
                 self.tip.hide();
                 let (x, y) = point(lp);
@@ -1294,6 +1291,8 @@ impl Host {
                 }
             }
             WM_TIMER if wp.0 == TIMER_CLOCK => self.tick(),
+            WM_TIMECHANGE if i == 0 => self.tick(),
+            WM_POWERBROADCAST if i == 0 && wp.0 as u32 == PBT_APMRESUMEAUTOMATIC => self.tick(),
             WM_TIMER if wp.0 == TIMER_FADE => self.drop_faded(),
             WM_APP_ANIM_DONE => self.on_anim_done(hwnd.0 as isize),
             WM_APP_TASKS => self.on_window(wp.0 as isize),
@@ -1348,10 +1347,10 @@ fn turn_volume(delta: i16) {
     }
 }
 
-/// The speaker's level and mute; `None` without one.
-fn speaker() -> Option<Sound> {
-    let (level, muted) = crate::controls::audio::Audio::new().ok()?.volume()?;
-    Some(Sound::of(level, muted))
+fn dock_time() -> status::DockTime {
+    use windows::Win32::System::SystemInformation::GetLocalTime;
+    let now = unsafe { GetLocalTime() };
+    status::DockTime::new(now.wHour, now.wMinute)
 }
 
 fn mic_muted() -> Option<bool> {
@@ -1363,7 +1362,7 @@ fn shown_lang(on: bool) -> Option<lang::LangLabel> {
     lang::worth_showing(on, lang::layouts()).then(lang::current).flatten()
 }
 
-fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: bool) {
+fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens) {
     let win = VK_LWIN.0;
     match h {
         BarHit::Start => send_keys(&[win]),
@@ -1371,9 +1370,9 @@ fn click(h: BarHit, tx: &EventSender, battery: BatteryOpens, quick_was_open: boo
         BarHit::Clock => send_keys(&[win, u16::from(b'N')]),
         BarHit::Desktop => send_keys(&[win, u16::from(b'D')]),
         BarHit::Mic => crate::controls::system::open(tray::MIC_SETTINGS),
-        BarHit::Battery | BarHit::Quick | BarHit::Sound => match battery {
+        BarHit::Battery | BarHit::Quick => match battery {
             BatteryOpens::Island => tx.send(AppEvent::OpenControls),
-            BatteryOpens::Windows => quick::toggle(quick_was_open),
+            BatteryOpens::Windows => quick::toggle(false),
         },
         BarHit::Task(_) | BarHit::More | BarHit::Tray(_) | BarHit::Chevron | BarHit::Lang | BarHit::Net => {}
     }
@@ -1383,6 +1382,7 @@ impl Drop for Host {
     /// Takes the bars down; in Real mode gives Windows' bar back, then
     /// ends the watchdog.
     fn drop(&mut self) {
+        self.handoff.cancel();
         self.number_keys = None;
         // Apps' icons go back to Windows' bar alone before it returns.
         self.tray = None;
@@ -1453,7 +1453,7 @@ mod tests {
 
     #[test]
     fn the_dock_timers_never_share_an_id() {
-        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE];
+        let ids = [TIMER_CLOCK, TIMER_FADE, TIMER_EXPLORER, TIMER_LENS, TIMER_LOOK, TIMER_SPACE, TIMER_DEAD, TIMER_LANG, TIMER_NET, TIMER_LANG_WATCH, TIMER_NET_LIVE, handoff::TIMER];
         let mut seen = std::collections::HashSet::new();
         assert!(ids.iter().all(|i| seen.insert(*i)), "{ids:?}");
         // Win+Space changes it without a reliable word from Windows (#37),

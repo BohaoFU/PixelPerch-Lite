@@ -20,7 +20,6 @@ Battery opens	Nhấp vào pin để mở
 Behaviour	Hành vi
 Black	Đen
 Bluetooth	Bluetooth
-Bluetooth devices	Thiết bị Bluetooth
 Bluetooth is off	Bluetooth đang tắt
 Bottom	Dưới
 Brightness	Độ sáng
@@ -40,15 +39,11 @@ Clicking an item also pastes it where you were typing	Nhấp vào một mục c�
 Clipboard	Bảng nhớ tạm
 Clipboard history	Lịch sử bảng nhớ tạm
 Clipboard history, screenshots and wallpapers	Lịch sử bảng nhớ tạm, ảnh chụp màn hình và hình nền
-Clock	Đồng hồ
-Clock on the dock	Đồng hồ trên dock
 Close	Đóng
 Close after leaving	Đóng sau khi rời đi
 Close all windows	Đóng tất cả cửa sổ
 Close window	Đóng cửa sổ
 Closed corners	Góc khi đóng
-Closed height	Chiều cao khi đóng
-Closed width	Chiều rộng khi đóng
 Color filters	Bộ lọc màu
 Colours of the island	Màu sắc của island
 Connect	Kết nối
@@ -73,7 +68,6 @@ Drop files here	Thả tệp vào đây
 Drop pictures, videos or documents here	Thả ảnh, video hoặc tài liệu vào đây
 Duplicate	Lặp lại
 Dynamic Island and dock	Dynamic Island và dock
-Empty pill	Dạng con nhộng trống
 End task	Kết thúc tác vụ
 Energy saver	Trình tiết kiệm năng lượng
 Every screen	Mọi màn hình
@@ -104,11 +98,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	Giữ và kéo
 How fast the dock moves	Tốc độ di chuyển của dock
 How large the app icons are	Kích thước biểu tượng ứng dụng
-How long the pointer rests before it opens	Thời gian con trỏ dừng trước khi mở
-How long volume, caps lock… popups stay	Thời gian hiện các popup âm lượng, caps lock…
 How quickly the island opens and closes	Tốc độ island mở và đóng
 How thick the dock is	Độ dày của dock
-How thick the line is over maximised windows	Độ dày của đường kẻ trên các cửa sổ phóng to
 Icon size	Kích thước biểu tượng
 Icon zoom	Phóng to biểu tượng
 Icons grow under the pointer	Biểu tượng phóng to dưới con trỏ
@@ -130,7 +121,6 @@ Its settings and history are gone too.	Cài đặt và lịch sử của nó cũ
 Its settings are kept for the next time.	Cài đặt của nó được giữ lại cho lần sau.
 Keep on the shelf	Giữ trên ngăn tệp
 Keep password copies	Lưu các bản sao mật khẩu
-Keep pill	Giữ dạng con nhộng
 Keep what you copy	Lưu những gì bạn sao chép
 Kept in the Tools tab	Được lưu trong tab Công cụ
 Language	Ngôn ngữ
@@ -154,7 +144,6 @@ Make them… (one PDF for all)	Chuyển sang… (gộp thành một tệp PDF)
 Microphone	Micrô
 Microphone in use	Micrô đang được dùng
 Microphone is muted	Micrô đang tắt tiếng
-Microphone mute	Tắt tiếng micrô
 Microphone on the dock	Micrô trên dock
 Mobile hotspot	Điểm phát sóng di động
 Mobile hotspot isn't available on this connection	Điểm phát sóng di động không khả dụng trên kết nối này
@@ -207,7 +196,6 @@ Only that screen's	Chỉ của màn hình đó
 Opacity	Độ mờ đục
 Open	Mở
 Open PixelPerch when you sign in	Mở PixelPerch khi bạn đăng nhập
-Open after hovering	Mở sau khi di chuột
 Open config file	Mở tệp cấu hình
 Open corners	Góc khi mở
 Open data folder	Mở thư mục dữ liệu
@@ -233,8 +221,6 @@ PixelPerch isn't in that folder any more	PixelPerch không còn ở trong thư m
 PixelPerch needs Windows 11.	PixelPerch cần Windows 11.
 PixelPerch's controls on the island, or Windows' quick settings	Các điều khiển của PixelPerch trên island, hoặc cài đặt nhanh của Windows
 PixelPerch's own dock	Dock riêng của PixelPerch
-Popup time	Thời gian hiện popup
-Popups	Popup
 Project	Chiếu
 Project page	Trang dự án
 Push the pointer against the edge to bring the dock back	Đẩy con trỏ vào cạnh màn hình để hiện lại dock
@@ -273,12 +259,10 @@ Show it	Hiện nó
 Show notch	Hiện notch
 Show tray icon	Hiện biểu tượng khay hệ thống
 Shows when it's muted or in use; a click opens its settings	Hiện khi micrô bị tắt tiếng hoặc đang được dùng. Nhấp để mở cài đặt micrô
-Shrink to a thin line so it never covers tabs	Thu nhỏ thành đường mỏng để không bao giờ che các tab
 Side	Cạnh
 Size	Kích thước
 Solid when closed	Không trong suốt khi đóng
 Some files are still in use: {}	Một số tệp vẫn đang được sử dụng: {}
-Sound	Âm thanh
 Sound output	Đầu ra âm thanh
 Space between an island dock and the screen edge	Khoảng cách giữa dock dạng island và cạnh màn hình
 Speakers	Loa
@@ -306,7 +290,6 @@ That picture couldn't be written	Không thể ghi ảnh đó
 Themes without an accent of their own use it, and follow when it changes	Giao diện không có màu nhấn riêng sẽ dùng màu này và đổi theo khi nó thay đổi
 The dock sits in the middle of this edge	Dock nằm ở giữa cạnh này
 The last ones show here	Ảnh chụp màn hình gần đây sẽ hiện ở đây
-The notch already shows the time when nothing is playing	Notch đã hiện giờ khi không phát gì
 The shelf is full	Ngăn tệp đã đầy
 The update couldn't be put in place. Nothing has changed.	Không thể áp dụng bản cập nhật. Không có gì thay đổi.
 The update is being fetched again	Bản cập nhật đang được tải lại
@@ -317,7 +300,6 @@ Then go to another folder or app and drag them out again	Sau đó chuyển sang 
 There is no room for the pictures	Không đủ chỗ cho các ảnh
 There is no room to work in	Không thể tạo thư mục tạm
 There is no update	Không có bản cập nhật
-Thin line	Đường mỏng
 Thin line thickness	Độ dày đường mỏng
 This file can't be made into that format	Không thể chuyển tệp này sang định dạng đó
 This file can't be read: {}	Không đọc được tệp này: {}
@@ -351,10 +333,7 @@ Volume	Âm lượng
 Volume with the wheel	Chỉnh âm lượng bằng con lăn
 Wait for this one first	Hãy đợi mục này xong trước
 Wallpaper	Hình nền
-What drops down from the island	Những gì trượt xuống từ island
-What the closed island shows	Những gì island hiển thị khi đóng
 What you copy, kept for later	Những gì bạn sao chép, được lưu để dùng sau
-When closed	Khi đóng
 Where PixelPerch goes	Nơi PixelPerch xuất hiện
 Where things are kept, and the version	Nơi lưu dữ liệu và phiên bản
 Which monitor shows the island	Màn hình nào hiển thị island
@@ -424,8 +403,6 @@ Volume per app	Âm lượng theo ứng dụng
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi hoặc cáp; nhấp để xem tốc độ
 Network speed always shown	Luôn hiện tốc độ mạng
 Down and up beside the icon, every second	Tốc độ tải xuống và tải lên cạnh biểu tượng được cập nhật mỗi giây
-Sound on the dock	Âm thanh trên thanh dock
-Its level; a click opens the volume, the wheel over it turns it	Hiện mức âm lượng; nhấp để mở, lăn chuột trên biểu tượng để chỉnh
 Windows blue	Xanh Windows
 Wired	Có dây
 Quick settings button	Nút cài đặt nhanh
@@ -443,10 +420,7 @@ Support PixelPerch	Ủng hộ PixelPerch
 Start on the dock	Start trên dock
 Off: the Windows key still opens Start	Tắt: phím Windows vẫn mở Start
 Disconnected	Đã ngắt kết nối
-When a network connects or disconnects	Khi mạng được kết nối hoặc ngắt kết nối
-Bluetooth devices disconnecting	Thiết bị Bluetooth ngắt kết nối
 Frequent	Thường dùng
 Pinned	Đã ghim
 Tray icons	Biểu tượng khay hệ thống
-Hidden	Ẩn
 Liquid glass	Kính lỏng

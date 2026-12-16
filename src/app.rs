@@ -34,14 +34,14 @@ use crate::panels::{Ctx, Panel, PanelId, panel_order};
 use crate::popups::sources::{self, AudioWatch, BluetoothWatch, WifiWatch};
 use crate::popups::volume_keys::{self, VolumeKeys};
 use crate::popups::{self as popup, PopupKind, PopupQueue};
-use crate::presence::{HoverDwell, Presence, catch_zone, hover_zone, presence, rest_size, unseen};
+use crate::presence::{Presence, hover_zone, presence, rest_size, strip_region};
 use crate::render::device::RenderDevice;
 use crate::render::island::{GlassSurface, IslandVisual};
 use crate::render::liquid;
-use crate::taskbar::{self, clock};
+use crate::taskbar;
 use crate::tools::{self, News, capture, picker::{self, Picked, Picker}};
 use crate::ui::hit::{Action, HitRegion, drag_action, drag_out, hit_test};
-use crate::ui::painter::{Painter, TextCache, TextStyle, draw_on};
+use crate::ui::painter::{TextCache, draw_on};
 use crate::ui::tabs::{TAB_ROW_HEIGHT, TabSlide, TabWheel, draw_tabs, draw_update, step_tab};
 use crate::ui::touch::{self, Lift, TouchDrag};
 use crate::update::{self, Finished, Status};
@@ -63,8 +63,6 @@ const TIMER_CLIP: usize = 5;
 const CLIP_SETTLE_MS: u32 = 150;
 /// Windows' volume popup can come a little after ours.
 const OSD_AWAY_MS: u64 = 2500;
-/// The idle island's clock moves on.
-const TIMER_IDLE: usize = 6;
 /// The island closes before a screenshot asked for in it.
 const TIMER_SHOT: usize = 9;
 const SHOT_WAIT_MS: u32 = 450;
@@ -98,21 +96,16 @@ const AREA_AGAIN_MS: u32 = 400;
 /// Room between a bar along the top and the island below it (DIP): more
 /// than a dock grows under the pointer.
 const BAR_CLEAR_DIP: f32 = 6.0;
-/// How far below such a bar the closed island catches the pointer (DIP).
-const BAR_CATCH_DIP: f32 = 30.0;
-/// The idle island's text (DIP), and the gap between time and day.
-const IDLE_TEXT: f32 = 12.5;
-const IDLE_GAP: f32 = 8.0;
-/// Room kept at each end of the closed clock.
-const IDLE_PAD: f32 = 8.0;
-/// The clock gets this much smaller at most before the day is left out.
-const IDLE_MIN_SCALE: f32 = 0.82;
 /// Pointer travel (DIP) with the button down that turns a click into a drag.
 const DRAG_START_DIP: f32 = 6.0;
 const WM_INPUT: u32 = 0x00FF;
 const WM_POWERBROADCAST: u32 = 0x0218;
-/// Cursor poll while the island is visible: hover dwell and monitor follow.
+/// Cursor poll while the island is open or following the pointer across monitors.
 const POLL_MS: u32 = 100;
+/// This edition has no automatic top popups, including hotkey OSDs.
+/// Retain the original popup machinery for source compatibility, but do
+/// not register its OS hooks or allow events to enter its queue.
+const TOP_TRANSIENTS: bool = false;
 /// From Win32_UI_Controls; defined here to avoid pulling in that whole feature.
 const WM_MOUSELEAVE: u32 = 0x02A3;
 /// One wheel notch: a finger's swipe turns the tabs by this much.
@@ -136,7 +129,8 @@ pub struct App {
     monitor_count: usize,
     size: SizeClass,
     presence: Presence,
-    dwell: HoverDwell,
+    strip_clip: Option<RectI>,
+    strip_press: bool,
     /// Where the window currently is (physical px).
     window_rect: RectI,
     /// Where the island is heading (physical px).
@@ -223,41 +217,6 @@ fn comes_to_front(size: SizeClass, game_holds_screen: bool) -> bool {
     !game_holds_screen && (size == SizeClass::Expanded || size.is_popup())
 }
 
-/// The closed island: the time and day.
-fn draw_idle(p: &mut Painter, area: RectF, theme: &crate::config::Theme) {
-    let time = clock::clock_text().0;
-    let day = clock::day_text();
-    let bold = TextStyle { size: IDLE_TEXT, weight: 600, color: theme.text, ..TextStyle::default() };
-    let soft = TextStyle { size: IDLE_TEXT, color: theme.subtext, ..TextStyle::default() };
-    let width = |p: &mut Painter, s: &str, st: &TextStyle| p.text_width(s, st).ceil() + 1.0;
-    let (tw, dw) = (width(p, &time, &bold), width(p, &day, &soft));
-    // Longer words in some languages: smaller, then without the day (#47).
-    let (k, show_day) = idle_fit(area.w, tw, dw);
-    let (bold, soft) = (TextStyle { size: IDLE_TEXT * k, ..bold }, TextStyle { size: IDLE_TEXT * k, ..soft });
-    let tw = width(p, &time, &bold);
-    let (gap, dw) = if show_day { (IDLE_GAP * k, width(p, &day, &soft)) } else { (0.0, 0.0) };
-    let x = area.x + ((area.w - tw - gap - dw) / 2.0).max(IDLE_PAD);
-    p.text(&time, RectF { x, y: area.y, w: tw, h: area.h }, &bold);
-    if show_day {
-        p.text(&day, RectF { x: x + tw + gap, y: area.y, w: dw, h: area.h }, &soft);
-    }
-}
-
-/// How the closed clock fits in `w`: the text's scale, and whether the day
-/// still shows. `tw` and `dw` are the time's and day's widths at full size.
-fn idle_fit(w: f32, tw: f32, dw: f32) -> (f32, bool) {
-    let room = w - 2.0 * IDLE_PAD;
-    let all = tw + IDLE_GAP + dw;
-    if all <= room {
-        return (1.0, true);
-    }
-    let k = room / all;
-    if k >= IDLE_MIN_SCALE {
-        return (k, true);
-    }
-    ((room / tw).min(1.0), false)
-}
-
 fn make_panel(id: PanelId) -> Box<dyn Panel> {
     match id {
         PanelId::Shelf => Box::new(crate::shelf::panel::ShelfPanel::new()),
@@ -327,9 +286,10 @@ impl App {
             text: TextCache::default(),
             monitor,
             monitor_count: monitors::enumerate().len(),
-            size: SizeClass::Collapsed,
+            size: SizeClass::Slim,
             presence: Presence::Normal,
-            dwell: HoverDwell::default(),
+            strip_clip: None,
+            strip_press: false,
             window_rect: RectI::default(),
             target_rect: RectI::default(),
             area: RectI::default(),
@@ -383,7 +343,9 @@ impl App {
         app.redraw();
         app.apply_visibility();
         app.update_sources();
-        popup::osd::watch();
+        if TOP_TRANSIENTS {
+            popup::osd::watch();
+        }
         app.tell_tabs();
         crate::shelf::drop::accept(hwnd, app.tx.clone());
         if let Err(e) = crate::clipboard::watch::listen(hwnd) {
@@ -404,7 +366,8 @@ impl App {
         let p = self.cfg.current.popups.clone();
         let hwnd = self.hwnd();
         let t = &self.cfg.current.taskbar;
-        if p.volume || p.mic || (t.enabled && t.mic) {
+        let controls = self.panels.iter().any(|tab| tab.id() == PanelId::Controls);
+        if (TOP_TRANSIENTS && (p.volume || p.mic)) || controls || t.enabled {
             if self.audio.is_none() {
                 self.audio = AudioWatch::new(self.tx.clone())
                     .inspect_err(|e| log::debug(&format!("audio watch failed: {e}")))
@@ -413,23 +376,25 @@ impl App {
         } else {
             self.audio = None;
         }
-        if p.caps_lock != self.caps_registered {
-            if p.caps_lock {
+        let caps_popup = TOP_TRANSIENTS && p.caps_lock;
+        if caps_popup != self.caps_registered {
+            if caps_popup {
                 self.caps_registered = sources::register_caps_lock(hwnd).is_ok();
             } else {
                 sources::unregister_caps_lock();
                 self.caps_registered = false;
             }
         }
-        if p.brightness && self.brightness.is_none() {
+        let track_brightness = (TOP_TRANSIENTS && p.brightness) || controls;
+        if track_brightness && self.brightness.is_none() {
             self.brightness_primed = false;
             self.brightness = sources::register_brightness(hwnd);
-        } else if !p.brightness {
+        } else if !track_brightness {
             if let Some(h) = self.brightness.take() {
                 sources::unregister_brightness(h);
             }
         }
-        if p.bluetooth || p.bluetooth_gone {
+        if TOP_TRANSIENTS && (p.bluetooth || p.bluetooth_gone) {
             if self.bluetooth.is_none() {
                 self.bluetooth = BluetoothWatch::new(self.tx.clone())
                     .inspect_err(|e| log::debug(&format!("bluetooth watch failed: {e}")))
@@ -438,14 +403,14 @@ impl App {
         } else {
             self.bluetooth = None;
         }
-        if p.wifi {
+        if TOP_TRANSIENTS && p.wifi {
             if self.wifi.is_none() {
                 self.wifi = WifiWatch::new(self.tx.clone()).inspect_err(|e| log::debug(&format!("wifi watch failed: {e}"))).ok();
             }
         } else {
             self.wifi = None;
         }
-        if p.volume {
+        if TOP_TRANSIENTS && p.volume {
             if self.volume_keys.is_none() {
                 self.volume_keys = VolumeKeys::start().inspect_err(|e| log::debug(e)).ok();
             }
@@ -576,7 +541,7 @@ impl App {
     /// The volume keys are ours exactly while the notch would show their
     /// popup; otherwise Windows handles them and shows its own.
     fn update_volume_keys(&self) {
-        let shows = self.cfg.current.popups.volume
+        let shows = TOP_TRANSIENTS && self.cfg.current.popups.volume
             && !self.paused
             && self.presence != Presence::Hidden
             && self.size != SizeClass::Expanded;
@@ -589,6 +554,12 @@ impl App {
 
     /// Queues a popup and shows it unless the island is open, hidden or paused.
     fn push_popup(&mut self, k: PopupKind) {
+        if !TOP_TRANSIENTS {
+            if let PopupKind::Error(message) = k {
+                log::debug(&message);
+            }
+            return;
+        }
         if self.paused || self.presence == Presence::Hidden || self.size == SizeClass::Expanded {
             return;
         }
@@ -600,8 +571,7 @@ impl App {
         self.show_current_popup();
     }
 
-    /// Shows the current popup (growing into popup size if needed) or, when
-    /// none is left, returns to the closed island (or opens it if hovered).
+    /// Shows the current popup (when enabled), or returns to the strip.
     fn show_current_popup(&mut self) {
         let now = Self::now_ms();
         let current = self.popups.current(now);
@@ -610,11 +580,7 @@ impl App {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
             }
             if self.size.is_popup() {
-                if self.cursor_inside() {
-                    self.expand();
-                } else {
-                    self.close_popup();
-                }
+                self.close_popup();
             }
             return;
         };
@@ -653,16 +619,14 @@ impl App {
 
     /// The size the island takes while closed.
     fn rest_size(&self) -> SizeClass {
-        let island = &self.cfg.current.island;
-        rest_size(self.presence, island.idle)
+        rest_size(self.cfg.current.island.idle)
     }
 
     /// Whether the closed island should change its size or visibility.
     fn rest_changed(&self) -> bool {
         let closed = self.size != SizeClass::Expanded && !self.size.is_popup();
         let rest = self.rest_size();
-        let seen = !unseen(rest, self.cfg.current.island.idle);
-        closed && !self.paused && self.presence != Presence::Hidden && (self.size != rest || self.visual.is_seen() != seen)
+        closed && !self.paused && self.presence != Presence::Hidden && (self.size != rest || !self.visual.is_seen())
     }
 
     /// The closed island takes its new size.
@@ -694,7 +658,6 @@ impl App {
         let area = self.island_area();
         let target = island_rect(area, scale, island, size);
         let (radius, hang, shoulder) = shape_of(island, size, scale);
-        let seen = !unseen(size, island.idle);
         let tsize = Vector2 { x: target.width() as f32, y: target.height() as f32 };
         let frame = frame_rect(area, scale, island);
         let moved = self.window_rect != frame;
@@ -704,14 +667,36 @@ impl App {
             self.come_to_front();
         }
         let offset = Vector2 { x: (target.left - frame.left) as f32, y: (target.top - frame.top) as f32 };
-        self.visual.set_shape(tsize, offset, radius, hang, shoulder, animate && !moved)?;
-        self.visual.set_seen(seen, animate && !moved)?;
+        let animated = animate && !moved;
+        self.visual.set_shape(tsize, offset, radius, hang, shoulder, animated)?;
+        self.visual.set_seen(true, animated)?;
         self.size = size;
         self.target_rect = target;
         self.area = area;
+        self.sync_strip_input(!animated);
         self.keep_room();
         self.update_volume_keys();
+        self.sync_polling();
         Ok(())
+    }
+
+    /// The slim visual is unchanged; only the click region gains a modest
+    /// input halo. Outside that region, underlying windows receive the click.
+    /// Keep the animation unclipped and click-through while it shrinks.
+    fn sync_strip_input(&mut self, settled: bool) {
+        let strip = self.size == SizeClass::Slim;
+        let clip = (strip && settled).then(|| strip_region(self.target_rect, self.window_rect, self.monitor.scale)).flatten();
+        if self.strip_clip != clip {
+            // Cancel a held click on any resize or monitor change.
+            self.strip_press = false;
+            // Fail safely if Windows won't apply a region.
+            if !overlay::set_strip_region(self.hwnd(), clip) {
+                overlay::set_click_through(self.hwnd(), true);
+                return;
+            }
+            self.strip_clip = clip;
+        }
+        overlay::set_click_through(self.hwnd(), if strip { clip.is_none() } else { self.size != SizeClass::Expanded });
     }
 
     /// The screen less any bar along its top (#18).
@@ -762,6 +747,7 @@ impl App {
             log::debug(&format!("content settle failed: {e}"));
         }
         if self.size != SizeClass::Expanded {
+            self.sync_strip_input(true);
             self.redraw();
             let _ = self.visual.fade_content(1.0, FADE_IN_MS, 0);
         }
@@ -789,9 +775,9 @@ impl App {
         let cfg = &self.cfg.current.island;
         let glass = island_uses_liquid(&theme, cfg.liquid_glass, self.solid_now);
         if glass {
-            // Improve smaller text over bright wallpaper without changing
-            // the user's theme colours or the readability of other windows.
-            theme.subtext.3 = theme.subtext.3.max(0xDD);
+            // Paint controls and text with the same palette as the shell;
+            // a neutral theme's inherited white ink is wrong over light glass.
+            theme = liquid::island_theme(&theme);
         }
         let outline = if glass && size != SizeClass::Slim {
             let (radius, hang, shoulder) = shape_of(cfg, size, 1.0);
@@ -810,20 +796,19 @@ impl App {
             match size {
                 SizeClass::Expanded => {
                     p.keep_shapes();
-                    let area = draw_tabs(p, full, &order, order[active], marker, &mut hits);
+                    let area = draw_tabs(p, full, &order, order[active], marker, glass, &mut hits);
                     if matches!(update::status(), Status::Ready(_)) {
                         draw_update(p, full, order.len(), &mut hits);
                     }
                     panels[active].draw(p, area, &mut hits);
                     shapes = p.take_shapes();
                 }
-                SizeClass::Idle => draw_idle(p, full, &theme),
                 SizeClass::Level | SizeClass::Popup if popup_kind.is_some() => {
                     if let Some(k) = &popup_kind {
                         popup::draw(p, full, k);
                     }
                 }
-                SizeClass::Slim | SizeClass::Collapsed | SizeClass::Level | SizeClass::Popup => {}
+                SizeClass::Slim | SizeClass::Idle | SizeClass::Collapsed | SizeClass::Level | SizeClass::Popup => {}
             }
         });
         if let Err(e) = res {
@@ -856,7 +841,7 @@ impl App {
         self.bar_shown = thumb;
         let s = self.monitor.scale;
         let px = thumb.map(|t| RectF { x: t.x * s, y: t.y * s, w: t.w * s, h: t.h * s });
-        let text = self.cfg.current.active_theme().text;
+        let text = self.island_ink();
         let col = crate::config::Rgba(text.0, text.1, text.2, 0x8C);
         if let Err(e) = self.visual.set_scrollbar(px, crate::ui::scroll::THICK / 2.0 * s, col, wake, crate::ui::hover::animations_on()) {
             log::debug(&format!("scrollbar failed: {e}"));
@@ -913,7 +898,7 @@ impl App {
             return;
         }
         let s = self.monitor.scale;
-        let text = self.cfg.current.active_theme().text;
+        let text = self.island_ink();
         let lit = self.hover.lit().map(|(r, radius)| (RectF { x: r.x * s, y: r.y * s, w: r.w * s, h: r.h * s }, radius * s));
         let (r, radius) = lit.unzip();
         if let Err(e) = self.visual.set_hover(r, radius.unwrap_or(0.0), crate::config::Rgba(text.0, text.1, text.2, HOVER_ALPHA), crate::ui::hover::animations_on()) {
@@ -921,7 +906,7 @@ impl App {
         }
     }
 
-    /// The tab marker alone animates; the idle clock updates once a minute.
+    /// The tab marker only ticks while its original animation is moving.
     fn update_tick(&self) {
         let want = self.size == SizeClass::Expanded && self.tab_slide.running();
         unsafe {
@@ -930,11 +915,6 @@ impl App {
                 SetTimer(Some(self.hwnd()), TIMER_TICK, ms, None);
             } else {
                 let _ = KillTimer(Some(self.hwnd()), TIMER_TICK);
-            }
-            if self.size == SizeClass::Idle {
-                SetTimer(Some(self.hwnd()), TIMER_IDLE, clock::delay_now(), None);
-            } else {
-                let _ = KillTimer(Some(self.hwnd()), TIMER_IDLE);
             }
         }
     }
@@ -965,7 +945,7 @@ impl App {
         unsafe {
             let _ = KillTimer(Some(self.hwnd()), TIMER_POPUP);
         }
-        overlay::set_click_through(self.hwnd(), false);
+        self.strip_press = false;
         let _ = self.visual.set_content_opacity(0.0);
         if let Err(e) = self.place(SizeClass::Expanded, true) {
             log::debug(&format!("expand failed: {e}"));
@@ -984,7 +964,7 @@ impl App {
             return;
         }
         overlay::set_click_through(self.hwnd(), true);
-        self.dwell.block_until_leave();
+        self.strip_press = false;
         self.end_tab_drag();
         self.dragging = None;
         self.bar_drag = None;
@@ -1105,7 +1085,8 @@ impl App {
     /// A mouse message's point, from the island's top-left (pixels).
     fn island_px(&self, lparam: LPARAM) -> (i32, i32) {
         let (ox, oy) = self.island_origin();
-        ((lparam.0 & 0xFFFF) as i16 as i32 - ox, ((lparam.0 >> 16) & 0xFFFF) as i16 as i32 - oy)
+        let (x, y) = mouse_client_px(lparam.0);
+        (x - ox, y - oy)
     }
 
     fn dip_from_lparam(&self, lparam: LPARAM) -> (f32, f32) {
@@ -1277,6 +1258,15 @@ impl App {
         if self.solid_now { solid_of(theme) } else { theme }
     }
 
+    fn island_ink(&self) -> crate::config::Rgba {
+        let theme = self.cfg.current.active_theme();
+        if island_uses_liquid(theme, self.cfg.current.island.liquid_glass, self.solid_now) {
+            liquid::island_theme(theme).text
+        } else {
+            theme.text
+        }
+    }
+
     fn set_island_theme(&mut self) {
         let glass = self.cfg.current.island.liquid_glass;
         let bg = island_background(&self.island_theme(), glass, self.solid_now);
@@ -1339,16 +1329,24 @@ impl App {
     /// while the island is visible.
     fn apply_visibility(&mut self) {
         let show = !self.paused && self.presence != Presence::Hidden;
+        if !show {
+            self.strip_press = false;
+        }
         self.update_volume_keys();
         let _ = self.visual.set_visible(show);
         unsafe {
             let _ = ShowWindow(self.hwnd(), if show { SW_SHOWNOACTIVATE } else { SW_HIDE });
         }
-        let follow = self.cfg.current.general.follow == FollowMode::Follow;
-        self.set_polling(polls(show, self.paused, self.presence, follow, self.monitor_count));
+        self.sync_polling();
         for p in self.panels.iter_mut() {
             p.on_visibility(show);
         }
+    }
+
+    fn sync_polling(&mut self) {
+        let show = !self.paused && self.presence != Presence::Hidden;
+        let follow = self.cfg.current.general.follow == FollowMode::Follow;
+        self.set_polling(polls(show, self.size == SizeClass::Expanded, self.paused, follow, self.monitor_count));
     }
 
     fn set_polling(&mut self, on: bool) {
@@ -1426,40 +1424,22 @@ impl App {
         self.apply_visibility();
     }
 
-    /// Cursor poll: hover dwell opens the island; follows the cursor across
-    /// monitors while closed; collapses if the cursor left without a leave event.
+    /// Follows the pointer between monitors while closed; the idle strip
+    /// does not open on hover. Expanded tools close as they did before.
     fn on_poll(&mut self) {
-        let mut pt = POINT::default();
-        if unsafe { GetCursorPos(&mut pt) }.is_err() {
-            return;
-        }
-        if self.presence == Presence::Hidden {
-            // Hidden for a fullscreen app: only follow the cursor to a screen without one.
-            self.follow_cursor();
-            return;
-        }
         if self.dragging.is_some() || self.bar_drag.is_some() || self.tab_drag.is_some() || self.picker.is_some() {
             return;
         }
-        let inside = self.hot_zone().contains(pt.x, pt.y);
-        let now = unsafe { GetTickCount64() };
-        let delay = self.cfg.current.island.hover_delay_ms;
-        if self.size == SizeClass::Expanded {
-            self.dwell.update(inside, now, delay);
-            if inside {
-                self.held_until = None;
-            }
-            if !inside && !self.collapse_pending && !held_open(self.held_until, now) && !self.panels[self.active].holds_open() {
-                self.schedule_collapse();
-            }
-            return;
-        }
-        if self.dwell.update(inside, now, delay) {
-            self.expand();
-            return;
-        }
-        if !inside {
+        if self.size != SizeClass::Expanded || self.presence == Presence::Hidden {
             self.follow_cursor();
+            return;
+        }
+        let inside = self.cursor_inside();
+        if inside {
+            self.held_until = None;
+        }
+        if !inside && !self.collapse_pending && !held_open(self.held_until, Self::now_ms()) && !self.panels[self.active].holds_open() {
+            self.schedule_collapse();
         }
     }
 
@@ -1568,8 +1548,7 @@ impl App {
         if self.size == SizeClass::Expanded {
             hover_zone(self.target_rect, self.area.top)
         } else {
-            let px = |d: f32| (d * self.monitor.scale).round() as i32;
-            catch_zone(self.target_rect, self.area.top, self.monitor.rect.top, px(BAR_CLEAR_DIP), px(BAR_CATCH_DIP))
+            self.target_rect
         }
     }
 
@@ -1650,6 +1629,20 @@ impl App {
                 taskbar::on_foreground();
                 Some(LRESULT(0))
             }
+            WM_LBUTTONDOWN if self.size == SizeClass::Slim => {
+                self.strip_press = in_strip_hit(mouse_client_px(lparam.0), self.strip_clip);
+                if self.strip_press {
+                    self.track_leave();
+                }
+                Some(LRESULT(0))
+            }
+            WM_LBUTTONUP if self.size == SizeClass::Slim => {
+                let pressed = std::mem::take(&mut self.strip_press);
+                if pressed && in_strip_hit(mouse_client_px(lparam.0), self.strip_clip) {
+                    self.expand();
+                }
+                Some(LRESULT(0))
+            }
             WM_LBUTTONDOWN if self.size == SizeClass::Expanded && self.grab_bar(lparam) => Some(LRESULT(0)),
             WM_MOUSEMOVE if self.bar_drag.is_some() => {
                 let (x, y) = self.dip_from_lparam(lparam);
@@ -1722,11 +1715,6 @@ impl App {
                 }
                 self.follow_work_area();
                 None
-            }
-            WM_TIMER if wparam.0 == TIMER_IDLE => {
-                // The next minute (redrawing sets the timer again).
-                self.redraw();
-                Some(LRESULT(0))
             }
             WM_TIMER if wparam.0 == TIMER_RECHECK => {
                 self.recheck_looks = self.recheck_looks.saturating_sub(1);
@@ -1926,6 +1914,7 @@ impl App {
             }
             WM_MOUSELEAVE => {
                 self.tracking_leave = false;
+                self.strip_press = false;
                 self.hover.set_pointer(None);
                 self.apply_hover();
                 self.schedule_collapse();
@@ -2046,7 +2035,9 @@ impl App {
             }
             m if m == self.taskbar_created && m != 0 => {
                 self.tray.readd();
-                popup::osd::watch();
+                if TOP_TRANSIENTS {
+                    popup::osd::watch();
+                }
                 Some(LRESULT(0))
             }
             _ => None,
@@ -2143,10 +2134,21 @@ pub fn load_startup_config() -> (Config, Option<config::ConfigError>) {
 /// How long the notch, opened from the dock, waits for the pointer.
 const DOCK_HOLD_MS: u64 = 5_000;
 
-/// Whether the cursor poll runs: while the island shows, and while a
-/// fullscreen app hides it on one screen, so it can follow the cursor to another.
-fn polls(shown: bool, paused: bool, presence: Presence, follow: bool, monitors: usize) -> bool {
-    shown || (!paused && presence == Presence::Hidden && follow && monitors > 1)
+/// A lone closed strip has no idle poll. When configured, the same poll
+/// can follow the pointer across monitors even while a game hides it.
+fn polls(shown: bool, expanded: bool, paused: bool, follow: bool, monitors: usize) -> bool {
+    (shown && expanded) || (!paused && follow && monitors > 1)
+}
+
+/// Win32 supplies signed, window-local pixel coordinates for both buttons.
+fn mouse_client_px(value: isize) -> (i32, i32) {
+    ((value & 0xFFFF) as i16 as i32, ((value >> 16) & 0xFFFF) as i16 as i32)
+}
+
+/// Use the exact applied native region for both press and release. If it
+/// wasn't installed (during collapse, or after an error), there is no click.
+fn in_strip_hit((x, y): (i32, i32), hit: Option<RectI>) -> bool {
+    hit.is_some_and(|area| area.contains(x, y))
 }
 
 /// Whether an island opened from the dock is still waiting for the pointer.
@@ -2201,7 +2203,8 @@ mod tests {
         assert_eq!(t.backdrop, config::Backdrop::Solid);
         let bg = island_background(t, true, false);
         assert_eq!(bg.backdrop, config::Backdrop::Glass);
-        assert_eq!(bg.text, t.text);
+        assert!(crate::render::liquid::light_ink(t.text));
+        assert!(!crate::render::liquid::light_ink(bg.text));
         assert_eq!(&island_background(t, false, false), t);
         assert_eq!(&island_background(t, true, true), t);
         let explicit = config::parse("[island]\nopacity = 100").unwrap();
@@ -2212,13 +2215,24 @@ mod tests {
 
     #[test]
     fn a_fullscreen_hidden_island_still_follows_the_cursor() {
-        // Shown: always polls; paused: never; hidden on one of two screens: polls to follow.
-        assert!(polls(true, false, Presence::Normal, false, 1));
-        assert!(polls(false, false, Presence::Hidden, true, 2));
-        assert!(!polls(false, true, Presence::Hidden, true, 2));
-        assert!(!polls(false, true, Presence::Normal, true, 2));
-        assert!(!polls(false, false, Presence::Hidden, false, 2));
-        assert!(!polls(false, false, Presence::Hidden, true, 1));
+        assert!(polls(true, true, false, false, 1), "open: keep close-on-leave");
+        assert!(!polls(true, false, false, true, 1), "closed: no idle polling on a single monitor");
+        assert!(!polls(false, false, true, true, 2), "paused");
+        assert!(polls(false, false, false, true, 2), "follow even if fullscreen hides the strip");
+    }
+
+    #[test]
+    fn a_manual_open_only_accepts_the_installed_hit_halo() {
+        let area = Some(RectI { left: 198, top: 6, right: 342, bottom: 22 });
+        let msg = |x: i16, y: i16| (y as u16 as isize) << 16 | x as u16 as isize;
+        assert_eq!(mouse_client_px(msg(-2, -1)), (-2, -1));
+        assert!(in_strip_hit(mouse_client_px(msg(198, 6)), area));
+        assert!(in_strip_hit(mouse_client_px(msg(341, 21)), area));
+        assert!(!in_strip_hit(mouse_client_px(msg(197, 6)), area));
+        assert!(!in_strip_hit(mouse_client_px(msg(342, 6)), area));
+        assert!(!in_strip_hit(mouse_client_px(msg(220, 5)), area));
+        assert!(!in_strip_hit(mouse_client_px(msg(220, 22)), area));
+        assert!(!in_strip_hit(mouse_client_px(msg(220, 10)), None));
     }
 
     #[test]
@@ -2242,18 +2256,6 @@ mod tests {
         assert!(!comes_to_front(SizeClass::Collapsed, false), "closed, it stays put");
         assert!(!comes_to_front(SizeClass::Idle, false));
         assert!(!comes_to_front(SizeClass::Expanded, true), "never over a game holding the screen (#37)");
-    }
-
-    #[test]
-    fn a_long_clock_shrinks_to_fit_then_lets_the_day_go() {
-        // Fits: as it is.
-        assert_eq!(idle_fit(150.0, 50.0, 40.0), (1.0, true));
-        // A little too long (Spanish "06:43 p. m." and "sab. 12 dic.", #47): smaller.
-        let (k, day) = idle_fit(150.0, 78.0, 68.0);
-        assert!(day && k < 1.0 && k >= IDLE_MIN_SCALE);
-        assert!((78.0 + IDLE_GAP + 68.0) * k <= 150.0 - 2.0 * IDLE_PAD + 0.01);
-        // Far too long: the day goes, the time stays whole.
-        assert_eq!(idle_fit(150.0, 70.0, 140.0), (1.0, false));
     }
 
     #[test]
@@ -2326,10 +2328,4 @@ panels_version = 2"#).unwrap();
         assert_eq!(joined(&mut half, 0xDC4D), None);
     }
 
-    #[test]
-    #[ignore = "a picture for the README"]
-    fn picture_closed() {
-        let theme = crate::config::Theme::default();
-        crate::ui::painter::shot::clear("closed", 160, 30, |p| draw_idle(p, RectF { x: 0.0, y: 0.0, w: 160.0, h: 30.0 }, &theme));
-    }
 }

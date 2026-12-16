@@ -21,7 +21,6 @@ Battery opens	बैटरी क्लिक पर खुले
 Behaviour	व्यवहार
 Black	काला
 Bluetooth	Bluetooth
-Bluetooth devices	Bluetooth डिवाइस
 Bluetooth is off	Bluetooth बंद है
 Bottom	नीचे
 Brightness	चमक
@@ -41,15 +40,11 @@ Clicking an item also pastes it where you were typing	आइटम पर क्
 Clipboard	क्लिपबोर्ड
 Clipboard history	क्लिपबोर्ड इतिहास
 Clipboard history, screenshots and wallpapers	क्लिपबोर्ड इतिहास, स्क्रीनशॉट और वॉलपेपर
-Clock	घड़ी
-Clock on the dock	डॉक पर घड़ी
 Close	बंद करें
 Close after leaving	हटने के बाद बंद करें
 Close all windows	सभी विंडो बंद करें
 Close window	विंडो बंद करें
 Closed corners	बंद होने पर कोने
-Closed height	बंद होने पर ऊँचाई
-Closed width	बंद होने पर चौड़ाई
 Color filters	रंग फ़िल्टर
 Colours of the island	आइलैंड के रंग
 Connect	कनेक्ट करें
@@ -74,7 +69,6 @@ Drop files here	फ़ाइलें यहाँ छोड़ें
 Drop pictures, videos or documents here	चित्र, वीडियो या दस्तावेज़ यहाँ छोड़ें
 Duplicate	डुप्लिकेट
 Dynamic Island and dock	डायनामिक आइलैंड और डॉक
-Empty pill	खाली कैप्सूल
 Energy saver	ऊर्जा बचतकर्ता
 Every screen	हर स्क्रीन
 Extend	विस्तारित करें
@@ -104,11 +98,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	दबाए रखें और खींचें
 How fast the dock moves	डॉक कितनी तेज़ी से चलता है
 How large the app icons are	ऐप आइकन कितने बड़े हों
-How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
-How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
 How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
 How thick the dock is	डॉक कितना मोटा हो
-How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
 Icon size	आइकन का आकार
 Icon zoom	आइकन ज़ूम
 Icons grow under the pointer	पॉइंटर के नीचे आइकन बड़े होते हैं
@@ -130,7 +121,6 @@ Its settings and history are gone too.	इसकी सेटिंग्स औ
 Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
 Keep on the shelf	शेल्फ़ पर रखें
 Keep password copies	पासवर्ड की कॉपी रखें
-Keep pill	कैप्सूल रखें
 Keep what you copy	कॉपी की गई चीज़ें रखें
 Kept in the Tools tab	टूल्स टैब में रखा गया
 Language	भाषा
@@ -153,7 +143,6 @@ Make them… (one PDF for all)	इन्हें बनाएँ… (सभी 
 Microphone	माइक्रोफ़ोन
 Microphone in use	माइक्रोफ़ोन उपयोग में है
 Microphone is muted	माइक्रोफ़ोन म्यूट है
-Microphone mute	माइक्रोफ़ोन म्यूट
 Microphone on the dock	डॉक पर माइक्रोफ़ोन
 Mobile hotspot	मोबाइल हॉटस्पॉट
 Mobile hotspot isn't available on this connection	इस कनेक्शन पर मोबाइल हॉटस्पॉट उपलब्ध नहीं है
@@ -206,7 +195,6 @@ Only that screen's	केवल उस स्क्रीन के
 Opacity	अपारदर्शिता
 Open	खोलें
 Open PixelPerch when you sign in	साइन इन करने पर PixelPerch खोलें
-Open after hovering	होवर करने के बाद खोलें
 Open config file	कॉन्फ़िग फ़ाइल खोलें
 Open corners	खुलने पर कोने
 Open data folder	डेटा फ़ोल्डर खोलें
@@ -232,8 +220,6 @@ PixelPerch isn't in that folder any more	PixelPerch अब उस फ़ोल�
 PixelPerch needs Windows 11.	PixelPerch के लिए Windows 11 चाहिए।
 PixelPerch's controls on the island, or Windows' quick settings	आइलैंड पर PixelPerch के नियंत्रण या Windows की त्वरित सेटिंग्स
 PixelPerch's own dock	PixelPerch का अपना डॉक
-Popup time	पॉपअप समय
-Popups	पॉपअप
 Project	प्रोजेक्ट
 Project page	प्रोजेक्ट पेज
 Push the pointer against the edge to bring the dock back	डॉक वापस लाने के लिए पॉइंटर को किनारे पर ले जाएँ
@@ -272,12 +258,10 @@ Show it	फ़ोल्डर में दिखाएँ
 Show notch	नॉच दिखाएँ
 Show tray icon	ट्रे आइकन दिखाएँ
 Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
-Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
 Side	किनारा
 Size	आकार
 Solid when closed	बंद होने पर ठोस
 Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
-Sound	ध्वनि
 Sound output	ध्वनि आउटपुट
 Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
 Speakers	स्पीकर
@@ -304,7 +288,6 @@ That kind of file can't be converted	इस प्रकार की फ़ा�
 That picture couldn't be written	वह चित्र लिखा नहीं जा सका
 The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
 The last ones show here	हाल के स्क्रीनशॉट यहाँ दिखेंगे
-The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
 The shelf is full	शेल्फ़ भर गया है
 The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
 The update is being fetched again	अपडेट फिर से लाया जा रहा है
@@ -316,7 +299,6 @@ Then go to another folder or app and drag them out again	फिर किसी 
 There is no room for the pictures	चित्रों के लिए जगह नहीं है
 There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
 There is no update	कोई अपडेट नहीं है
-Thin line	पतली लाइन
 Thin line thickness	पतली लाइन की मोटाई
 This file can't be made into that format	यह फ़ाइल उस फ़ॉर्मेट में नहीं बदली जा सकती
 This file can't be read: {}	यह फ़ाइल पढ़ी नहीं जा सकती: {}
@@ -349,10 +331,7 @@ Voice access	वॉइस एक्सेस
 Volume	वॉल्यूम
 Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
 Wallpaper	वॉलपेपर
-What drops down from the island	आइलैंड से क्या नीचे आता है
-What the closed island shows	बंद आइलैंड क्या दिखाता है
 What you copy, kept for later	आप जो कॉपी करते हैं, वह बाद के लिए रखा जाता है
-When closed	बंद होने पर
 Where PixelPerch goes	PixelPerch कहाँ इंस्टॉल हो
 Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
 Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
@@ -424,8 +403,6 @@ Network on the dock	डॉक पर नेटवर्क
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल कनेक्शन की गति देखने के लिए क्लिक करें
 Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
 Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
-Sound on the dock	डॉक पर ध्वनि
-Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
 Quick settings	त्वरित सेटिंग्स
 Wired	केबल
 Not connected	कनेक्ट नहीं है
@@ -443,10 +420,7 @@ Support PixelPerch	PixelPerch का समर्थन करें
 Start on the dock	डॉक पर Start
 Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
 Disconnected	डिस्कनेक्ट हुआ
-When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
-Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
 Frequent	बार-बार
 Pinned	पिन किए गए
 Tray icons	ट्रे आइकन
-Hidden	छिपा हुआ
 Liquid glass	लिक्विड ग्लास

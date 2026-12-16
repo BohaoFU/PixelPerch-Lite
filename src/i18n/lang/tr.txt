@@ -21,7 +21,6 @@ Battery opens	Pil simgesi şunu açar
 Behaviour	Davranış
 Black	Siyah
 Bluetooth	Bluetooth
-Bluetooth devices	Bluetooth cihazları
 Bluetooth is off	Bluetooth kapalı
 Bottom	Alt
 Brightness	Parlaklık
@@ -41,15 +40,11 @@ Clicking an item also pastes it where you were typing	Bir öğeye tıklamak onu 
 Clipboard	Pano
 Clipboard history	Pano geçmişi
 Clipboard history, screenshots and wallpapers	Pano geçmişi, ekran görüntüleri ve duvar kağıtları
-Clock	Saat
-Clock on the dock	Dock'ta saat
 Close	Kapat
 Close after leaving	Ayrılınca kapanma süresi
 Close all windows	Tüm pencereleri kapat
 Close window	Pencereyi kapat
 Closed corners	Köşeler (kapalı)
-Closed height	Yükseklik (kapalı)
-Closed width	Genişlik (kapalı)
 Color filters	Renk filtreleri
 Colours of the island	Adanın renkleri
 Connect	Bağlan
@@ -75,7 +70,6 @@ Drop files here	Dosyaları buraya bırakın
 Drop pictures, videos or documents here	Resim, video veya belgeleri buraya bırakın
 Duplicate	Çoğalt
 Dynamic Island and dock	Dynamic Island ve dock
-Empty pill	Boş kapsül
 End task	Görevi sonlandır
 Energy saver	Enerji tasarrufu
 Every screen	Her ekran
@@ -110,11 +104,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	Basılı tutup sürükleyin
 How fast the dock moves	Dock'un ne kadar hızlı hareket ettiği
 How large the app icons are	Uygulama simgelerinin boyutu
-How long the pointer rests before it opens	Açılmadan önce işaretçinin ne kadar bekleyeceği
-How long volume, caps lock… popups stay	Ses düzeyi, Caps Lock… açılır pencerelerinin ekranda kalma süresi
 How quickly the island opens and closes	Adanın ne kadar hızlı açılıp kapandığı
 How thick the dock is	Dock'un kalınlığı
-How thick the line is over maximised windows	Ekranı kaplayan pencerelerin üstündeki çizginin kalınlığı
 Icon size	Simge boyutu
 Icon zoom	Simge yakınlaştırma
 Icons grow under the pointer	Simgeler işaretçinin altında büyür
@@ -136,7 +127,6 @@ Its settings and history are gone too.	Ayarları ve geçmişi de silindi.
 Its settings are kept for the next time.	Ayarları bir sonraki sefer için saklandı.
 Keep on the shelf	Rafta tut
 Keep password copies	Parola kopyalarını sakla
-Keep pill	Kapsülü koru
 Keep room for the island	Ada için yer ayır
 Keep what you copy	Kopyaladıklarınızı saklayın
 Kept in the Tools tab	Araçlar sekmesinde saklandı
@@ -164,7 +154,6 @@ Maximised and snapped windows stop below it	Büyütülmüş ve kenara yaslanmı�
 Microphone	Mikrofon
 Microphone in use	Mikrofon kullanımda
 Microphone is muted	Mikrofon sessiz
-Microphone mute	Mikrofonu sessize al
 Microphone on the dock	Dock'ta mikrofon
 Mobile hotspot	Mobil etkin nokta
 Mobile hotspot isn't available on this connection	Bu bağlantıda mobil etkin nokta kullanılamıyor
@@ -222,7 +211,6 @@ Only that screen's	Yalnızca o ekrandakiler
 Opacity	Opaklık
 Open	Aç
 Open PixelPerch when you sign in	Oturum açınca PixelPerch açılsın
-Open after hovering	Üzerine gelince açılma süresi
 Open config file	Yapılandırma dosyasını aç
 Open corners	Köşeler (açık)
 Open data folder	Veri klasörünü aç
@@ -248,8 +236,6 @@ PixelPerch isn't in that folder any more	PixelPerch artık o klasörde değil
 PixelPerch needs Windows 11.	PixelPerch için Windows 11 gerekir.
 PixelPerch's controls on the island, or Windows' quick settings	Adadaki PixelPerch denetimleri veya Windows hızlı ayarları
 PixelPerch's own dock	PixelPerch'ün kendi dock'u
-Popup time	Açılır pencere süresi
-Popups	Açılır pencereler
 Project	Yansıt
 Project page	Proje sayfası
 Push the pointer against the edge to bring the dock back	Dock'u geri getirmek için işaretçiyi kenara doğru itin
@@ -291,12 +277,10 @@ Show notch	Çentiği göster
 Show tray icon	Tepsi simgesini göster
 Shown when you have more than one; a click switches	Birden fazla klavye dili varsa görünür. Dili değiştirmek için tıklayın
 Shows when it's muted or in use; a click opens its settings	Mikrofon sessizdeyken veya kullanımdayken görünür. Ayarları açmak için tıklayın
-Shrink to a thin line so it never covers tabs	Sekmelerin üzerini örtmemek için ince bir çizgiye dönüşür
 Side	Kenar
 Size	Boyut
 Solid when closed	Kapalıyken opak
 Some files are still in use: {}	Bazı dosyalar hâlâ kullanımda: {}
-Sound	Ses
 Sound output	Ses çıkışı
 Space between an island dock and the screen edge	Ada biçimli dock ile ekran kenarı arasındaki boşluk
 Speakers	Hoparlörler
@@ -326,7 +310,6 @@ The Windows logo in your accent colour, or in Windows' blue	Vurgu renginizde vey
 Themes without an accent of their own use it, and follow when it changes	Kendi vurgusu olmayan temalar bunu kullanır ve değişince onu izler
 The dock sits in the middle of this edge	Dock bu kenarın ortasında durur
 The last ones show here	Son ekran görüntüleri burada görünür
-The notch already shows the time when nothing is playing	Hiçbir şey çalmıyorken çentik zaten saati gösterir
 The shelf is full	Raf dolu
 The update couldn't be put in place. Nothing has changed.	Güncelleme uygulanamadı. Hiçbir değişiklik yapılmadı.
 The update is being fetched again	Güncelleme yeniden indiriliyor
@@ -337,7 +320,6 @@ Then go to another folder or app and drag them out again	Sonra başka bir klasö
 There is no room for the pictures	Resimler için yer yok
 There is no room to work in	Geçici çalışma klasörü oluşturulamadı
 There is no update	Güncelleme yok
-Thin line	İnce çizgi
 Thin line thickness	İnce çizgi kalınlığı
 This file can't be made into that format	Bu dosya o biçime dönüştürülemez
 This file can't be read: {}	Bu dosya okunamıyor: {}
@@ -373,10 +355,7 @@ Volume with the wheel	Tekerlekle ses düzeyi
 Volume, Wi-Fi and more in one click	Ses düzeyi, Wi-Fi ve fazlası tek tıkla
 Wait for this one first	Önce bunun bitmesini bekleyin
 Wallpaper	Duvar kağıdı
-What drops down from the island	Adadan aşağı açılanlar
-What the closed island shows	Kapalı adanın gösterdiği
 What you copy, kept for later	Kopyaladıklarınız, sonrası için saklanır
-When closed	Kapalıyken
 Where PixelPerch goes	PixelPerch yükleme konumu
 Where things are kept, and the version	Verilerin saklandığı yer ve sürüm
 Which monitor shows the island	Adanın gösterileceği monitör
@@ -386,8 +365,6 @@ Wi-Fi is off	Wi-Fi kapalı
 Wi-Fi or cable; a click shows how fast it is	Wi-Fi veya kablolu bağlantı hızını görmek için tıklayın
 Network speed always shown	Ağ hızını her zaman göster
 Down and up beside the icon, every second	İndirme ve yükleme hızları simgenin yanında her saniye güncellenir
-Sound on the dock	Görev çubuğunda ses
-Its level; a click opens the volume, the wheel over it turns it	Ses düzeyini gösterir; tıklayınca açılır, üzerinde tekerlek çevirince değişir
 Windows	Windows
 Windows accent colour	Windows vurgu rengi
 Windows behind don't show through	Arkada kalan pencereler görünmez
@@ -443,10 +420,7 @@ Support PixelPerch	PixelPerch'ü destekle
 Start on the dock	Dock'ta Başlat
 Off: the Windows key still opens Start	Kapalı: Windows tuşu Başlat'ı yine açar
 Disconnected	Bağlantı kesildi
-When a network connects or disconnects	Bir ağa bağlanıldığında veya bağlantı kesildiğinde
-Bluetooth devices disconnecting	Bluetooth cihazlarının bağlantısı kesildiğinde
 Frequent	Sık kullanılanlar
 Pinned	Sabitlenenler
 Tray icons	Tepsi simgeleri
-Hidden	Gizli
 Liquid glass	Sıvı cam

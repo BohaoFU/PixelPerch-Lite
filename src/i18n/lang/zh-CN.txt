@@ -21,7 +21,6 @@ Battery opens	单击电池时打开
 Behaviour	行为
 Black	黑色
 Bluetooth	蓝牙
-Bluetooth devices	蓝牙设备
 Bluetooth is off	蓝牙已关闭
 Bottom	底部
 Brightness	亮度
@@ -41,15 +40,11 @@ Clicking an item also pastes it where you were typing	单击项目时，也会�
 Clipboard	剪贴板
 Clipboard history	剪贴板历史记录
 Clipboard history, screenshots and wallpapers	剪贴板历史记录、屏幕截图和壁纸
-Clock	时钟
-Clock on the dock	程序坞上的时钟
 Close	关闭
 Close after leaving	离开后关闭
 Close all windows	关闭所有窗口
 Close window	关闭窗口
 Closed corners	收起时圆角
-Closed height	收起时高度
-Closed width	收起时宽度
 Color filters	颜色滤镜
 Colours of the island	灵动岛的颜色
 Connect	连接
@@ -74,7 +69,6 @@ Drop files here	将文件拖放到此处
 Drop pictures, videos or documents here	将图片、视频或文档拖放到此处
 Duplicate	复制
 Dynamic Island and dock	灵动岛和程序坞
-Empty pill	空胶囊
 Energy saver	节能模式
 Every screen	所有屏幕
 Extend	扩展
@@ -104,11 +98,8 @@ Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	
 Hold it down and drag	按住并拖动
 How fast the dock moves	程序坞的移动速度
 How large the app icons are	应用图标的大小
-How long the pointer rests before it opens	指针停留多久后打开
-How long volume, caps lock… popups stay	音量、大写锁定等弹窗的显示时长
 How quickly the island opens and closes	灵动岛打开和关闭的速度
 How thick the dock is	程序坞的粗细
-How thick the line is over maximised windows	窗口最大化时细线的粗细
 Icon size	图标大小
 Icon zoom	图标放大
 Icons grow under the pointer	指针下方的图标会放大
@@ -130,7 +121,6 @@ Its settings and history are gone too.	其设置和历史记录也已删除。
 Its settings are kept for the next time.	其设置已保留，供下次使用。
 Keep on the shelf	放到文件架
 Keep password copies	保留复制的密码
-Keep pill	保留胶囊
 Keep what you copy	保留复制的内容
 Kept in the Tools tab	已保存在“工具”标签页中
 Language	语言
@@ -153,7 +143,6 @@ Make them… (one PDF for all)	转换为…（全部合成一个 PDF）
 Microphone	麦克风
 Microphone in use	麦克风正在使用
 Microphone is muted	麦克风已静音
-Microphone mute	麦克风静音
 Microphone on the dock	程序坞上的麦克风
 Mobile hotspot	移动热点
 Mobile hotspot isn't available on this connection	此连接无法使用移动热点
@@ -206,7 +195,6 @@ Only that screen's	仅该屏幕上的
 Opacity	不透明度
 Open	打开
 Open PixelPerch when you sign in	登录时打开 PixelPerch
-Open after hovering	悬停后打开
 Open config file	打开配置文件
 Open corners	展开时圆角
 Open data folder	打开数据文件夹
@@ -232,8 +220,6 @@ PixelPerch isn't in that folder any more	PixelPerch 已不在该文件夹中
 PixelPerch needs Windows 11.	PixelPerch 需要 Windows 11。
 PixelPerch's controls on the island, or Windows' quick settings	灵动岛上的 PixelPerch 控件，或 Windows 快速设置
 PixelPerch's own dock	PixelPerch 自己的程序坞
-Popup time	弹窗时长
-Popups	弹窗
 Project	投影
 Project page	项目主页
 Push the pointer against the edge to bring the dock back	将指针推向边缘即可唤回程序坞
@@ -272,12 +258,10 @@ Show it	显示文件
 Show notch	显示刘海
 Show tray icon	显示托盘图标
 Shows when it's muted or in use; a click opens its settings	麦克风静音或使用中时显示，单击可打开麦克风设置
-Shrink to a thin line so it never covers tabs	缩成细线，避免遮挡标签页
 Side	位置
 Size	大小
 Solid when closed	收起时不透明
 Some files are still in use: {}	部分文件仍在使用中：{}
-Sound	声音
 Sound output	声音输出
 Space between an island dock and the screen edge	灵动岛样式程序坞与屏幕边缘的间距
 Speakers	扬声器
@@ -304,7 +288,6 @@ That kind of file can't be converted	无法转换此类文件
 That picture couldn't be written	无法写入该图片
 The dock sits in the middle of this edge	程序坞位于此边缘的中间
 The last ones show here	最近的截图会显示在这里
-The notch already shows the time when nothing is playing	未播放时，刘海已会显示时间
 The shelf is full	文件架已满
 The update couldn't be put in place. Nothing has changed.	无法应用更新。未做任何更改。
 The update is being fetched again	正在重新下载更新
@@ -316,7 +299,6 @@ Then go to another folder or app and drag them out again	然后切换到其他�
 There is no room for the pictures	没有空间存放图片
 There is no room to work in	无法创建临时文件夹
 There is no update	没有可用更新
-Thin line	细线
 Thin line thickness	细线粗细
 This file can't be made into that format	此文件无法转换为该格式
 This file can't be read: {}	无法读取此文件：{}
@@ -349,10 +331,7 @@ Voice access	语音访问
 Volume	音量
 Wait for this one first	请先等待当前任务完成
 Wallpaper	壁纸
-What drops down from the island	从灵动岛下拉显示的内容
-What the closed island shows	灵动岛收起时显示的内容
 What you copy, kept for later	保留你复制的内容，供以后使用
-When closed	收起时
 Where PixelPerch goes	PixelPerch 的安装位置
 Where things are kept, and the version	数据存放位置和版本
 Which monitor shows the island	在哪个显示器上显示灵动岛
@@ -424,8 +403,6 @@ Network on the dock	程序坞上的网络
 Wi-Fi or cable; a click shows how fast it is	显示 Wi-Fi 或有线连接，单击可查看网速
 Network speed always shown	始终显示网速
 Down and up beside the icon, every second	在图标旁显示下载和上传速度，每秒更新
-Sound on the dock	程序坞上的声音
-Its level; a click opens the volume, the wheel over it turns it	显示音量；单击打开音量，在其上滚动滚轮可调节
 Quick settings	快速设置
 Wired	有线
 Not connected	未连接
@@ -443,10 +420,7 @@ Support PixelPerch	支持 PixelPerch
 Start on the dock	在程序坞上显示“开始”
 Off: the Windows key still opens Start	关闭：仍可用 Windows 键打开“开始”
 Disconnected	已断开
-When a network connects or disconnects	网络连接或断开时
-Bluetooth devices disconnecting	蓝牙设备断开连接
 Frequent	常用
 Pinned	已固定
 Tray icons	托盘图标
-Hidden	隐藏
 Liquid glass	液态玻璃

@@ -135,7 +135,7 @@ const RESERVE_GAP_DIP: f32 = 4.0;
 /// The strip kept free at the top for the island (#28): the screen's width,
 /// down to the closed island's bottom and a small gap.
 pub fn reserved_strip(monitor: RectI, scale: f32, cfg: &IslandCfg) -> RectI {
-    let closed = island_rect(monitor, scale, cfg, SizeClass::Collapsed);
+    let closed = island_rect(monitor, scale, cfg, SizeClass::Slim);
     RectI { bottom: closed.bottom + (RESERVE_GAP_DIP * scale).round() as i32, ..monitor }
 }
 
@@ -151,7 +151,7 @@ pub fn island_space(screen: RectI, work: Option<RectI>, clear: i32, keeping_room
 /// The island's window: room for it at every size, so the window never
 /// moves while the island grows or shrinks. (A moved window and the island's
 /// new place inside it reach the screen a frame apart: the island jumped.)
-/// Closed, the window lets clicks through; open, it is about the open island.
+/// Closed, the Win32 region is narrowed to the visible strip; open, the window holds the panel.
 pub fn frame_rect(monitor: RectI, scale: f32, cfg: &IslandCfg) -> RectI {
     SizeClass::ALL.iter().map(|s| island_rect(monitor, scale, cfg, *s)).reduce(|a, b| a.union(&b)).unwrap_or_default()
 }
@@ -261,7 +261,7 @@ mod tests {
     fn the_kept_room_is_the_screen_wide_strip_down_to_the_closed_island_and_a_gap() {
         let m = RectI { left: -1920, top: 0, right: 0, bottom: 1080 };
         let cfg = IslandCfg { shape: Shape::Floating, ..Default::default() };
-        let closed = island_rect(m, 1.5, &cfg, SizeClass::Collapsed);
+        let closed = island_rect(m, 1.5, &cfg, SizeClass::Slim);
         let strip = reserved_strip(m, 1.5, &cfg);
         assert_eq!((strip.left, strip.top, strip.right), (-1920, 0, 0));
         assert_eq!(strip.bottom, closed.bottom + 6, "4 DIP gap at 150%");
