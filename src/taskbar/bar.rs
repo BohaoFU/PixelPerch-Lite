@@ -525,6 +525,29 @@ impl Bar {
         }
     }
 
+    /// Start/Search may insert a transparent click-away window above the
+    /// Dock after activation. Keep our shown Start/Search cells reachable
+    /// without activating the Dock or moving/resizing any window.
+    pub fn raise_shell_buttons(&self) {
+        use windows::Win32::Foundation::POINT;
+        use windows::Win32::UI::WindowsAndMessaging::WindowFromPoint;
+
+        if self.hiding.place() != Place::Out {
+            return;
+        }
+        let covered = [BarHit::Start, BarHit::Search].into_iter().any(|hit| {
+            self.part_on_screen(hit).is_some_and(|r| {
+                let pt = POINT { x: r.left + r.width() / 2, y: r.top + r.height() / 2 };
+                unsafe { WindowFromPoint(pt) != self.hwnd }
+            })
+        });
+        if covered {
+            unsafe {
+                let _ = SetWindowPos(self.hwnd, Some(HWND_TOPMOST), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+            }
+        }
+    }
+
     /// Where the dock is when out and the pointer elsewhere (physical px);
     /// `None` until drawn.
     pub fn dock(&self) -> Option<RectI> {
@@ -1067,9 +1090,26 @@ fn task(p: &mut Painter, cell: RectF, t: &TaskCell, accent: Rgba, look: &Look) {
         (None, _) => p.icon(GLYPH_APP, icon, ICON * 0.8 * zoom, theme.subtext),
     }
     if t.running {
-        let c = if t.active { accent } else { theme.subtext };
         let pill = pill_rect(cell, side, t.active, zoom);
-        p.round_rect(pill, PILL_THICK / 2.0, c);
+        let radius = PILL_THICK / 2.0;
+        if t.active {
+            let (blue, glint) = active_pill_glass(theme);
+            p.round_rect(pill, radius, blue);
+            p.round_rect_stroke(pill, radius, 0.70, glint);
+        } else {
+            p.round_rect(pill, radius, theme.subtext);
+        }
+    }
+}
+
+/// Stronger blue where the glass uses dark ink, frost-blue for dark
+/// backgrounds. The inset light line also works on clear glass without
+/// sampling any pixels behind the Dock.
+fn active_pill_glass(theme: &Theme) -> (Rgba, Rgba) {
+    if liquid::light_ink(theme.text) {
+        (Rgba(134, 193, 252, 248), Rgba(224, 243, 255, 221))
+    } else {
+        (Rgba(27, 96, 178, 248), Rgba(186, 222, 255, 217))
     }
 }
 
@@ -1137,8 +1177,8 @@ fn pill_rect(cell: RectF, side: Side, active: bool, zoom: f32) -> RectF {
 fn logo_colours(logo: StartLogo, accent: Rgba) -> [Rgba; 4] {
     match logo {
         StartLogo::Accent => [accent; 4],
-        // Windows' blue, light at the top left and deepest at the bottom right.
-        StartLogo::Windows => [Rgba(0x4C, 0xC2, 0xFF, 0xFF), Rgba(0x2B, 0xA4, 0xF5, 0xFF), Rgba(0x1A, 0x92, 0xEC, 0xFF), Rgba(0x00, 0x78, 0xD4, 0xFF)],
+        // Clear blue glass: brighter upper-left facet, deeper lower-right facet.
+        StartLogo::Windows => [Rgba(0x70, 0xAA, 0xFF, 0xFF), Rgba(0x4A, 0x8F, 0xF5, 0xFF), Rgba(0x35, 0x79, 0xE9, 0xFF), Rgba(0x20, 0x62, 0xCD, 0xFF)],
     }
 }
 
@@ -1316,7 +1356,7 @@ mod tests {
         // Light at the top left, darkest at the bottom right, all blue.
         assert!(blue[0].2 >= blue[1].2 && blue[1].2 >= blue[3].2);
         assert!(blue[0].1 > blue[3].1);
-        assert!(blue.iter().all(|c| c.2 > c.0 && c.3 == 0xFF));
+        assert!(blue.iter().all(|c| c.2 > c.1 && c.1 > c.0 && c.3 == 0xFF));
     }
 
     #[test]
@@ -1544,6 +1584,45 @@ mod tests {
         let h = RectF { x: 100.0, y: 0.0, w: 36.0, h: 40.0 };
         assert_eq!(pill_rect(h, Side::Bottom, false, 1.0), RectF { x: 115.0, y: 35.5, w: 6.0, h: 3.0 });
         assert_eq!(pill_rect(h, Side::Top, true, 1.0), RectF { x: 110.0, y: 1.5, w: 16.0, h: 3.0 });
+    }
+
+    #[test]
+    fn selected_pill_is_blue_on_light_and_dark_without_using_the_accent() {
+        let dark = Theme::default();
+        let light = liquid::dock_foreground(&dark);
+        let (ice, ice_glint) = active_pill_glass(&dark);
+        let (blue, blue_glint) = active_pill_glass(&light);
+        assert!(ice.0 > blue.0 && ice.1 > blue.1 && ice.2 > blue.2);
+        for (base, glint) in [(ice, ice_glint), (blue, blue_glint)] {
+            assert_ne!(base, dark.accent);
+            assert!(base.2 > base.1 && base.1 > base.0);
+            assert!(glint.0 > base.0 && glint.1 > base.1 && glint.2 > base.2);
+        }
+    }
+
+    #[test]
+    fn dock_task_paint_preserves_the_regular_running_mark() {
+        use crate::ui::painter::shot;
+        let theme = liquid::dock_foreground(&Theme::default());
+        let look = Look { theme: &theme, side: Side::Bottom, lens: Lens::default(), hair: 0.5, icons: 1.0, radius: DOCK_RADIUS, clear_ink: true };
+        let selected = RectF { x: 0.0, y: 0.0, w: 40.0, h: 48.0 };
+        let other = RectF { x: 40.0, ..selected };
+        let accent = Theme::default().accent;
+        let bg = Rgba(230, 243, 254, 255);
+        let px = shot::drawn(&shot::device(), (160, 96), 2.0, (0, 0), bg, |p| {
+            let mut c = TaskCell { icon: None, large: None, running: true, active: true, flashing: false };
+            task(p, selected, &c, accent, &look);
+            c.active = false;
+            task(p, other, &c, accent, &look);
+        });
+        let sample = |cell, active| {
+            let r = pill_rect(cell, Side::Bottom, active, 1.0);
+            let i = (((r.y * 2.0 + r.h).floor() as usize) * 160 + (r.x * 2.0 + r.w).floor() as usize) * 4;
+            (px[i], px[i + 1], px[i + 2])
+        };
+        let (b, g, r) = sample(selected, true);
+        assert!(r < 50 && g > 85 && g < 110 && b > 168 && b < 192, "unexpected selected colour {r}, {g}, {b}");
+        assert_eq!(sample(other, false), (theme.subtext.2, theme.subtext.1, theme.subtext.0));
     }
 
     #[test]

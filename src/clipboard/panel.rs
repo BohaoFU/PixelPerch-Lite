@@ -114,6 +114,16 @@ pub fn tick_ms() -> u64 {
     unsafe { GetTickCount64() }
 }
 
+// Match the blue glass controls without changing the theme-wide accent.
+fn link_glass_ink(text: Rgba) -> Rgba {
+    let tone = 54 * u32::from(text.0) + 183 * u32::from(text.1) + 19 * u32::from(text.2);
+    if tone >= 128 * 256 {
+        Rgba(164, 210, 255, 255)
+    } else {
+        Rgba(22, 79, 151, 255)
+    }
+}
+
 fn faint(c: Rgba, a: u8) -> Rgba {
     Rgba(c.0, c.1, c.2, a)
 }
@@ -390,11 +400,12 @@ impl ClipPanel {
                 p.text(t.trim(), body, &st);
             }
             ClipKind::Link => {
+                let link_ink = link_glass_ink(theme.text);
                 let url = it.text.as_deref().unwrap_or("").trim();
-                p.icon(GLYPH_LINK, RectF { w: 20.0, h: 20.0, ..body }, 14.0, theme.accent);
+                p.icon(GLYPH_LINK, RectF { w: 20.0, h: 20.0, ..body }, 14.0, link_ink);
                 let host = TextStyle { size: 13.0, weight: 700, color: theme.text, ..TextStyle::default() };
                 p.text(link_host(url), RectF { y: body.y + 24.0, h: 20.0, ..body }, &host);
-                let st = TextStyle { size: 11.0, color: theme.accent, ellipsis: false, ..TextStyle::default() };
+                let st = TextStyle { size: 11.0, color: link_ink, ellipsis: false, ..TextStyle::default() };
                 p.text(url, RectF { y: body.y + 46.0, h: body.h - 46.0, ..body }, &st);
             }
             ClipKind::Files => {

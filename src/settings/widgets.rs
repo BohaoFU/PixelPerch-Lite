@@ -5,6 +5,7 @@
 
 use crate::config::Rgba;
 use crate::layout::RectF;
+use crate::render::liquid::light_ink;
 use crate::ui::painter::{Align, Painter, TextStyle};
 
 pub const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
@@ -12,6 +13,12 @@ pub const WHITE: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0xFF);
 /// White at `a`: on dark glass, the higher the brighter.
 pub fn faint(a: u8) -> Rgba {
     Rgba(0xFF, 0xFF, 0xFF, a)
+}
+
+/// Translucent ink used for control layers on either glass palette.
+pub fn ink_layer(p: &Painter, a: u8) -> Rgba {
+    let Rgba(r, g, b, _) = p.theme.text;
+    Rgba(r, g, b, a)
 }
 
 /// How a control looks: as it is, under the pointer, or pressed.
@@ -44,19 +51,15 @@ impl Pointer {
 
 /// Corners: cards, the controls in them, and the parts of those controls
 /// (Windows' own: 4 px for controls, a little more for cards).
-pub const R_CARD: f32 = 6.0;
-pub const R_CONTROL: f32 = 4.0;
+pub const R_CARD: f32 = 12.0;
+pub const R_CONTROL: f32 = 7.0;
 pub const R_INNER: f32 = 3.0;
 /// From a card's edge to what is in it.
 pub const INSET: f32 = 18.0;
 
-/// A card's layer over the window, and its fine darker edge.
-const CARD_FILL: Rgba = Rgba(0xFF, 0xFF, 0xFF, 0x0D);
-const CARD_EDGE: Rgba = Rgba(0, 0, 0, 0x38);
-/// The knob of a switch that is on: text on the accent colour.
-const INK: Rgba = Rgba(0, 0, 0, 0xFF);
-/// A slider's thumb.
-const THUMB: Rgba = Rgba(0x45, 0x45, 0x45, 0xFF);
+/// The knob of a switched-on control contrasts the chosen accent.
+const INK: Rgba = Rgba(9, 27, 47, 255);
+const SILVER: Rgba = Rgba(242, 250, 255, 255);
 
 /// White at `a`, brighter under the pointer and a little less so while pressed.
 pub fn lit(a: u8, look: Look) -> Rgba {
@@ -69,8 +72,11 @@ pub fn lit(a: u8, look: Look) -> Rgba {
 
 /// A settings card: a lighter layer over the window with a fine darker edge.
 pub fn card(p: &mut Painter, r: RectF) {
-    p.round_rect(r, R_CARD, CARD_FILL);
-    p.round_rect_stroke(r, R_CARD, 1.0, CARD_EDGE);
+    let dark = light_ink(p.theme.text);
+    let fill = if dark { Rgba(183, 220, 254, 21) } else { Rgba(250, 254, 255, 95) };
+    let rim = if dark { Rgba(184, 220, 252, 37) } else { Rgba(93, 151, 207, 53) };
+    p.round_rect(r, R_CARD, fill);
+    p.round_rect_stroke(r, R_CARD, 1.0, rim);
 }
 
 /// A card under the pointer, over its usual layer. Pressed looks the same:
@@ -78,13 +84,13 @@ pub fn card(p: &mut Painter, r: RectF) {
 /// on it shows the press instead.
 pub fn card_lit(p: &mut Painter, r: RectF, look: Look) {
     if look != Look::Idle {
-        p.round_rect(r, R_CARD, faint(0x06));
+        p.round_rect(r, R_CARD, ink_layer(p, 0x08));
     }
 }
 
 /// A thin line between the rows of a card.
 pub fn hairline(p: &mut Painter, x: f32, y: f32, w: f32) {
-    p.round_rect(RectF { x, y, w, h: 1.0 }, 0.0, faint(0x10));
+    p.round_rect(RectF { x, y, w, h: 1.0 }, 0.0, ink_layer(p, 0x16));
 }
 
 /// A page's icon: its glyph in white on its own colour.
@@ -147,8 +153,8 @@ pub fn switch_at(p: &mut Painter, right: f32, cy: f32, on: f32, look: Look) -> R
             Look::Hover => 0x0F,
             Look::Pressed => 0x0A,
         };
-        p.round_rect(t, r, fade(faint(fill), 1.0 - on));
-        p.round_rect_stroke(t, r, 1.0, fade(faint(if look == Look::Idle { 0x9E } else { 0xC5 }), 1.0 - on));
+        p.round_rect(t, r, fade(ink_layer(p, fill), 1.0 - on));
+        p.round_rect_stroke(t, r, 1.0, fade(ink_layer(p, if look == Look::Idle { 0x82 } else { 0xA8 }), 1.0 - on));
     }
     if on > 0.0 {
         let accent = p.theme.accent;
@@ -160,15 +166,16 @@ pub fn switch_at(p: &mut Painter, right: f32, cy: f32, on: f32, look: Look) -> R
         p.round_rect(t, r, fade(fill, on));
     }
     let (k, kr) = knob(t, on, look);
-    let off = faint(if look == Look::Idle { 0xC5 } else { 0xE6 });
-    p.round_rect(k, kr, blend(off, INK, on));
+    let off = ink_layer(p, if look == Look::Idle { 0xC5 } else { 0xE6 });
+    let foreground = if light_ink(p.theme.accent) { INK } else { SILVER };
+    p.round_rect(k, kr, blend(off, foreground, on));
     t
 }
 
 /// The words beside a switch, "On" or "Off", as Windows' Settings shows them.
 /// They get the width they need: "Desactivado" is wider than a fixed 60.
 pub fn switch_words(p: &mut Painter, right: f32, cy: f32, words: &str) {
-    let st = TextStyle { size: 14.0, color: WHITE, align: Align::Right, ..TextStyle::default() };
+    let st = TextStyle { size: 14.0, color: p.theme.text, align: Align::Right, ..TextStyle::default() };
     let w = p.text_width(words, &st).ceil() + 1.0;
     p.text(words, RectF { x: right - SWITCH_W - SWITCH_WORDS_GAP - w, y: cy - 10.0, w, h: 20.0 }, &st);
 }
@@ -195,13 +202,13 @@ const SEG_PAD: f32 = 3.0;
 /// Room on each side of a segment's words.
 const SEG_ROOM: f32 = 14.0;
 
-fn seg_style(on: bool) -> TextStyle {
-    TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { WHITE } else { faint(0xC8) }, align: Align::Center, ..TextStyle::default() }
+fn seg_style(p: &Painter, on: bool) -> TextStyle {
+    TextStyle { size: 13.0, weight: if on { 600 } else { 400 }, color: if on { p.theme.text } else { p.theme.subtext }, align: Align::Center, ..TextStyle::default() }
 }
 
 fn segment_widths(p: &Painter, labels: &[&str]) -> Vec<f32> {
     // Measured in bold, so a segment doesn't change size when chosen.
-    labels.iter().map(|l| p.text_width(l, &seg_style(true)).ceil() + 2.0 * SEG_ROOM).collect()
+    labels.iter().map(|l| p.text_width(l, &seg_style(p, true)).ceil() + 2.0 * SEG_ROOM).collect()
 }
 
 /// How wide `segments` draws these.
@@ -214,8 +221,8 @@ pub fn segments_width(p: &Painter, labels: &[&str]) -> f32 {
 pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str], chosen: Option<usize>) -> Vec<RectF> {
     let widths = segment_widths(p, labels);
     let bg = RectF { x, y: cy - SEG_H / 2.0, w: widths.iter().sum::<f32>() + 2.0 * SEG_PAD, h: SEG_H };
-    p.round_rect(bg, R_CONTROL, faint(0x0B));
-    p.round_rect_stroke(bg, R_CONTROL, 1.0, faint(0x12));
+    p.round_rect(bg, R_CONTROL, ink_layer(p, 0x0B));
+    p.round_rect_stroke(bg, R_CONTROL, 1.0, ink_layer(p, 0x12));
     let mut sx = bg.x + SEG_PAD;
     let mut out = Vec::with_capacity(labels.len());
     for (i, (label, w)) in labels.iter().zip(widths).enumerate() {
@@ -225,10 +232,10 @@ pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str]
         if on {
             raised(p, s, look);
         } else if look != Look::Idle {
-            p.round_rect(s, R_INNER, lit(0x00, look));
+            p.round_rect(s, R_INNER, ink_layer(p, if look == Look::Hover { 0x0A } else { 0x04 }));
         }
         // A little above the middle, so the chosen one's bar clears its words.
-        p.text(label, RectF { y: s.y - SEG_LIFT, ..s }, &seg_style(on));
+        p.text(label, RectF { y: s.y - SEG_LIFT, ..s }, &seg_style(p, on));
         out.push(s);
         sx += w;
     }
@@ -238,12 +245,13 @@ pub fn segments(p: &mut Painter, ptr: &Pointer, x: f32, cy: f32, labels: &[&str]
 /// A chosen segment: a lighter layer with a short accent bar under its
 /// words, like Windows' selector bar.
 fn raised(p: &mut Painter, s: RectF, look: Look) {
-    let fill = match look {
+    let fill: u8 = match look {
         Look::Idle => 0x12,
         Look::Hover => 0x18,
         Look::Pressed => 0x0C,
     };
-    p.round_rect(s, R_INNER, faint(fill));
+    let a = p.theme.accent;
+    p.round_rect(s, R_INNER, Rgba(a.0, a.1, a.2, fill.saturating_add(0x16)));
     let bar = RectF { x: s.x + (s.w - SEG_BAR_W) / 2.0, y: s.y + s.h - SEG_BAR_H - 1.0, w: SEG_BAR_W, h: SEG_BAR_H };
     p.round_rect(bar, SEG_BAR_H / 2.0, p.theme.accent);
 }
@@ -262,18 +270,18 @@ pub fn slider(p: &mut Painter, track: RectF, frac: f32, look: Look) {
     let accent = p.theme.accent;
     let cy = track.y + track.h / 2.0;
     let bar = RectF { x: track.x, y: cy - 2.0, w: track.w, h: 4.0 };
-    p.round_rect(bar, 2.0, faint(0x60));
+    p.round_rect(bar, 2.0, ink_layer(p, 0x44));
     let x = track.x + track.w * frac.clamp(0.0, 1.0);
     p.round_rect(RectF { w: (x - track.x).max(4.0), ..bar }, 2.0, accent);
-    p.circle(x, cy, THUMB_R, THUMB);
+    p.circle(x, cy, THUMB_R, SILVER);
     let ring = RectF { x: x - THUMB_R, y: cy - THUMB_R, w: 2.0 * THUMB_R, h: 2.0 * THUMB_R };
-    p.round_rect_stroke(ring, THUMB_R, 1.0, faint(0x14));
+    p.round_rect_stroke(ring, THUMB_R, 1.0, Rgba(70, 113, 164, 255));
     let dot = match look {
         Look::Idle => 5.0,
         Look::Hover => 6.0,
         Look::Pressed => 4.0,
     };
-    p.circle(x, cy, dot, accent);
+    p.circle(x, cy, dot, Rgba(35, 102, 185, 255));
 }
 
 const BUTTON_H: f32 = 30.0;
@@ -282,7 +290,7 @@ const BUTTON_ROOM: f32 = 16.0;
 
 /// A button at (`x`, `y`); returns where it is.
 pub fn button(p: &mut Painter, ptr: &Pointer, x: f32, y: f32, label: &str) -> RectF {
-    let st = TextStyle { size: 13.0, color: WHITE, align: Align::Center, ..TextStyle::default() };
+    let st = TextStyle { size: 13.0, color: p.theme.text, align: Align::Center, ..TextStyle::default() };
     let b = RectF { x, y, w: p.text_width(label, &st).ceil() + 2.0 * BUTTON_ROOM, h: BUTTON_H };
     let look = ptr.look(b);
     let fill = match look {
@@ -290,9 +298,9 @@ pub fn button(p: &mut Painter, ptr: &Pointer, x: f32, y: f32, label: &str) -> Re
         Look::Hover => 0x15,
         Look::Pressed => 0x08,
     };
-    p.round_rect(b, R_CONTROL, faint(fill));
-    p.round_rect_stroke(b, R_CONTROL, 1.0, faint(0x12));
-    let words = if look == Look::Pressed { TextStyle { color: faint(0xC8), ..st } } else { st };
+    p.round_rect(b, R_CONTROL, ink_layer(p, fill));
+    p.round_rect_stroke(b, R_CONTROL, 1.0, ink_layer(p, 0x12));
+    let words = if look == Look::Pressed { TextStyle { color: p.theme.subtext, ..st } } else { st };
     p.text(label, b, &words);
     b
 }
@@ -322,19 +330,19 @@ fn chip_as(p: &mut Painter, ptr: &Pointer, r: RectF, name: &str, sub: Option<&st
             p.round_rect_stroke(r, R_CONTROL, 1.5, t);
         }
         None => {
-            p.round_rect(r, R_CONTROL, lit(0x0B, look));
-            p.round_rect_stroke(r, R_CONTROL, 1.0, faint(if look == Look::Idle { 0x10 } else { 0x20 }));
+            p.round_rect(r, R_CONTROL, ink_layer(p, if look == Look::Idle { 0x0B } else { 0x14 }));
+            p.round_rect_stroke(r, R_CONTROL, 1.0, ink_layer(p, if look == Look::Idle { 0x10 } else { 0x20 }));
         }
     }
     // The check mark sits at the end of the last line, which leaves it room.
     let check = if tick { 22.0 } else { 0.0 };
     let words = RectF { x: r.x + 12.0, w: r.w - 24.0, ..r };
     let short = RectF { w: words.w - check, ..words };
-    let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { WHITE } else { faint(0xDC) }, ..TextStyle::default() };
+    let st = TextStyle { size: 12.5, weight: if marked { 600 } else { 400 }, color: if marked { p.theme.text } else { p.theme.subtext }, ..TextStyle::default() };
     match sub {
         Some(sub) => {
             p.text(name, RectF { y: r.y + r.h / 2.0 - 16.0, h: 17.0, ..short }, &st);
-            let small = TextStyle { size: 11.0, color: faint(0x96), ..TextStyle::default() };
+            let small = TextStyle { size: 11.0, color: p.theme.subtext, ..TextStyle::default() };
             let line = RectF { y: r.y + r.h / 2.0 + 1.0, h: 15.0, ..short };
             p.text(sub, line, &small);
         }
@@ -356,9 +364,9 @@ fn tick_cell(r: RectF) -> RectF {
 pub fn cross(p: &mut Painter, ptr: &Pointer, r: RectF, size: f32) {
     let look = ptr.look(r);
     if look != Look::Idle {
-        p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, r.h.min(r.w) / 2.0 - 3.0, lit(0x10, look));
+        p.circle(r.x + r.w / 2.0, r.y + r.h / 2.0, r.h.min(r.w) / 2.0 - 3.0, ink_layer(p, if look == Look::Hover { 0x1A } else { 0x14 }));
     }
-    p.icon('\u{E711}', r, size, faint(if look == Look::Idle { 0xA8 } else { 0xFF }));
+    p.icon('\u{E711}', r, size, if look == Look::Idle { p.theme.subtext } else { p.theme.text });
 }
 
 #[cfg(test)]

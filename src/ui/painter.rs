@@ -506,14 +506,6 @@ impl Painter<'_> {
             self.round_rect(RectF { w, ..r }, r.h / 2.0, c);
         }
     }
-
-    /// A slider: progress bar plus a round thumb.
-    pub fn slider(&mut self, r: RectF, value: f32, c: Rgba) {
-        let bar = RectF { y: r.y + r.h / 2.0 - 2.0, h: 4.0, ..r };
-        self.progress(bar, value, c);
-        let x = r.x + r.w * value.clamp(0.0, 1.0);
-        self.circle(x, r.y + r.h / 2.0, (r.h / 2.0).min(8.0), self.theme.text);
-    }
 }
 
 /// Draws without a window, for tests; a picture of it is kept in the folder

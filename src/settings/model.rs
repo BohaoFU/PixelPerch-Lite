@@ -26,7 +26,6 @@ pub enum Control {
     Themes,
     /// Apps whose copies the clipboard skips, as chips; × keeps them again.
     Skipped,
-    /// Muted apps as chips; × unmutes.
     /// Data folder path and buttons.
     DataFolder,
     /// The version, whether there is a newer one, and a button.
@@ -146,6 +145,7 @@ pub fn pages() -> Vec<Page> {
                     row(k!("Hide in fullscreen"), k!("Games and videos get the whole screen"), toggle("island", "hide_in_fullscreen", |c| c.island.hide_in_fullscreen)),
                     row(k!("Keep room for the island"), k!("Maximised and snapped windows stop below it"), toggle("island", "reserve", |c| c.island.reserve)),
                     row(k!("Thin line thickness"), "", slider("island", "slim_h", SLIM_H_MIN, SLIM_H_MAX, 1.0, "", |c| c.island.slim_h.clamp(SLIM_H_MIN, SLIM_H_MAX))),
+                    row(k!("Close after leaving"), "", slider("island", "collapse_delay_ms", 100.0, 1500.0, 50.0, " ms", |c| c.island.collapse_delay_ms as f32)),
                     row(k!("Language"), k!("Of the words in the island, the dock and Settings"), Control::Language),
                 ]);
                 rows
@@ -184,15 +184,6 @@ pub fn pages() -> Vec<Page> {
                 row(k!("Closed corners"), "", slider("island", "radius_collapsed", 4.0, 22.0, 1.0, "", |c| c.island.radius_collapsed)).apart(),
                 row(k!("Open corners"), "", slider("island", "radius_expanded", 12.0, 40.0, 1.0, "", |c| c.island.radius_expanded)),
                 row(k!("Gap from top"), k!("Floating shape only"), slider("island", "top_offset", 0.0, 24.0, 1.0, "", |c| c.island.top_offset)),
-            ],
-        },
-        Page {
-            title: k!("Behaviour"),
-            glyph: '\u{E916}',
-            subtitle: k!("How quickly the island opens and closes"),
-            colour: Rgba(0xF5, 0x82, 0x2A, 0xFF),
-            rows: vec![
-                row(k!("Close after leaving"), "", slider("island", "collapse_delay_ms", 100.0, 1500.0, 50.0, " ms", |c| c.island.collapse_delay_ms as f32)),
             ],
         },
         Page {
@@ -521,14 +512,23 @@ mod tests {
     #[test]
     fn rows_are_grouped_into_cards() {
         let before = if crate::update::HAS_FEED && !crate::store::STORE { 3 } else { 2 };
-        assert_eq!(cards_of("General"), [0..before, before..before + 4, before + 4..before + 5]);
-        // The theme cards stand alone; sizes and corners each have their own card.
+        assert_eq!(cards_of("General"), [0..before, before..before + 5, before + 5..before + 6]);
+        // The theme cards stand alone; corners have their own card.
         assert_eq!(cards_of("Appearance"), [0..1, 1..7, 7..10]);
-        let behaviour = cards_of("Behaviour");
-        assert_eq!((behaviour.len(), behaviour[0].clone()), (1, 0..1));
         assert_eq!(cards_of("Data & about"), [0..1, 1..2]);
         let tabs = cards_of("Tabs");
         assert_eq!(tabs, [0..PANELS.len(), PANELS.len()..PANELS.len() + 2]);
+    }
+
+    #[test]
+    fn close_delay_lives_in_general_without_a_single_control_page() {
+        let all = pages();
+        assert!(all.iter().all(|p| p.title != "Behaviour"));
+        let general = all.iter().find(|p| p.title == "General").unwrap();
+        let row = general.rows.iter().find(|r| matches!(r.control, Control::Slider { table: "island", key: "collapse_delay_ms", .. })).unwrap();
+        let mut config = Config::default();
+        config.island.collapse_delay_ms = 650;
+        assert!(matches!(row.control, Control::Slider { get, .. } if get(&config) == 650.0));
     }
 
     #[test]

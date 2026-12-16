@@ -871,6 +871,7 @@ impl Host {
         self.check_explorer();
         self.refresh_hiding();
         self.keep_search_clear();
+        self.keep_shell_buttons_clickable();
         // Also called as the front window moves: the rest is only for a new one.
         let front = winwatch::foreground();
         if front != self.front {
@@ -894,6 +895,17 @@ impl Host {
             let gap = (SEARCH_GAP_DIP * bar.monitor.scale).round() as i32;
             geometry::clear_of(panel, bar.area, bar.side, gap)
         });
+    }
+
+    fn keep_shell_buttons_clickable(&self) {
+        // No global input hook. Only reassert our existing topmost Z-order
+        // during a Windows Start/Search popup, never an unrelated app/game.
+        if self.mode == Mode::Real
+            && self.flyout.is_none()
+            && matches!(winwatch::shell_panel_in_front(), Some(switch::Panel::Start | switch::Panel::Search))
+        {
+            self.bars.iter().for_each(Bar::raise_shell_buttons);
+        }
     }
 
     fn on_displays_changed(&mut self) {
@@ -1126,6 +1138,9 @@ impl Host {
         unsafe {
             let _ = KillTimer(Some(hwnd), TIMER_LOOK);
         }
+        // Topmost light-dismiss surfaces can appear after the initial
+        // foreground event; reuse the existing one-shot shell follow-up.
+        self.keep_shell_buttons_clickable();
         let (come, gone) = self.tasks.differences(&winwatch::task_handles());
         for w in come.into_iter().chain(gone) {
             self.on_window(w);

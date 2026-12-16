@@ -27,6 +27,7 @@ The Dock and top strip are rendered off-screen on Windows from R7, using a synth
 - Music, notification mirroring and PixelPerch's own search and indexing. Windows' built-in features still work.
 - The Dock speaker button and the clock on the top strip. Windows volume and brightness keys still work.
 - Automatic Island flyouts and hover-to-open. The strip opens when clicked.
+- The one-setting Behavior page and the duplicate sidebar support link. The close delay remains under General; the support link remains under About.
 
 ## Added
 
@@ -37,7 +38,10 @@ The Dock and top strip are rendered off-screen on Windows from R7, using a synth
 ## Improved
 
 - More transparent native Windows glass on the Dock, overflow tray, Island and tool cards, with brighter edges and less tint. This is not Apple's exact refraction.
-- Click handoff for Start, Windows Search and Dock apps. Common transitions passed logic tests; a full live click matrix has not been verified.
+- Start and Windows Search can place a dismissal surface above the Dock. The Dock keeps both buttons reachable without taking focus and handles temporary shell-window replacement during either switch direction. Seven logic regressions passed; real Windows click behavior still needs confirmation.
+- The Start logo defaults to clear Windows blues; the accent-color option is still available.
+- Volume and brightness sliders, selected control tiles, the active Dock indicator and clipboard link cards use coordinated blues.
+- Settings uses native Windows acrylic with a readable fallback when transparency is unavailable.
 - Hidden network and microphone Dock items can stay hidden without disabling either Windows device.
 - The standard fork build has no automatic update feed and cannot stage the upstream installer. “Check for updates” opens this fork's Releases page instead.
 
@@ -58,9 +62,9 @@ The executable is `target\release\pixelperch.exe`. Start it from a separate dire
 | --- | ---: | ---: |
 | Upstream 1.3.0, historical observation | 311.4 MiB | 119.15 MiB |
 | Earlier fork build R3, five samples two seconds apart | 104.44 MiB | 51.80 MiB |
-| R7 | No matched measurement yet | No matched measurement yet |
+| R7 / R8 | No matched measurement yet | No matched measurement yet |
 
-The historical differences are roughly **207 MiB** in working set and **67 MiB** in private commit. Both figures include the main process and watchdog; conditions were not fully matched. They are not an R7 saving, and working sets can double-count shared pages. GPU/DWM usage was not measured. See [measurement notes](docs/performance.md).
+The historical differences are roughly **207 MiB** in working set and **67 MiB** in private commit. Both figures include the main process and watchdog; conditions were not fully matched. They are not an R7 or R8 saving, and working sets can double-count shared pages. GPU/DWM usage was not measured. See [measurement notes](docs/performance.md).
 
 ## Credits and license
 

@@ -13,7 +13,7 @@ use windows::UI::Composition::Desktop::DesktopWindowTarget;
 use windows::UI::Composition::{CompositionDrawingSurface, CompositionStretch, SpriteVisual};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
-    DWMSBT_MAINWINDOW, DWMWA_CAPTION_COLOR, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
+    DWMSBT_MAINWINDOW, DWMSBT_NONE, DWMSBT_TRANSIENTWINDOW, DWMWA_CAPTION_COLOR, DWMWA_SYSTEMBACKDROP_TYPE, DWMWA_TEXT_COLOR, DWMWA_USE_IMMERSIVE_DARK_MODE,
     DwmExtendFrameIntoClientArea,
     DwmSetWindowAttribute,
 };
@@ -29,18 +29,19 @@ use windows::Win32::UI::WindowsAndMessaging::{
     SM_CXSMICON, SM_CYSMICON, RegisterClassExW, SW_RESTORE, SW_SHOWNORMAL,
     SWP_NOACTIVATE, SWP_NOZORDER, SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, ShowWindow, WM_ACTIVATE, WM_CAPTURECHANGED,
     WM_CLOSE, WM_DPICHANGED, WM_GETMINMAXINFO, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCDESTROY,
-    WM_SIZE, WNDCLASSEXW, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW,
+    WM_DWMCOMPOSITIONCHANGED, WM_SETTINGCHANGE, WM_SIZE, WM_THEMECHANGED, WNDCLASSEXW, WS_EX_NOREDIRECTIONBITMAP, WS_OVERLAPPEDWINDOW,
 };
 use windows::core::{BOOL, HSTRING, Interface, PCWSTR, Result, w};
 
 use super::edit::{toml_array, toml_string};
 use super::model::{Control, Page, Row, cards, chosen_language, languages, pages, slider_toml, slider_value, toggle_panel};
-use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, faint, lit};
+use super::widgets::{self, INSET, Look, Pointer, R_CARD, R_CONTROL, WHITE, ink_layer, faint, lit};
 use crate::config::{self, Config, Rgba, Theme};
 use crate::i18n::{tr, trf};
 use crate::layout::RectF;
 use crate::log;
 use crate::render::device::RenderDevice;
+use crate::render::liquid;
 use crate::update::Status;
 use crate::ui::painter::{Align, Painter, TextCache, TextStyle, draw_on};
 use crate::ui::touch;
@@ -74,9 +75,6 @@ const NAV_X: f32 = 8.0;
 const NAV_ICON: f32 = 16.0;
 const NAV_BAR_W: f32 = 3.0;
 const NAV_BAR_H: f32 = 16.0;
-/// The Support link's gap from the sidebar's foot, and its heart's colour.
-const SUPPORT_FOOT: f32 = 16.0;
-const SUPPORT_PINK: Rgba = Rgba(0xE0, 0x4F, 0x8A, 0xFF);
 /// The island preview at the top of Appearance.
 const PREVIEW_H: f32 = 122.0;
 /// Windows' message when the pointer leaves the window.
@@ -126,6 +124,8 @@ struct Win {
     /// Windows will say when the mouse leaves.
     tracking: bool,
     scale: f32,
+    /// Theme/transparency inputs and whether DWM accepted native acrylic.
+    material: Option<(bool, bool, bool)>,
 }
 
 /// What the window shows, and everything needed to draw it.
@@ -212,7 +212,6 @@ fn create(dev: &RenderDevice) -> Result<()> {
         )?;
         let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
         let _ = SetWindowPos(hwnd, None, 0, 0, (START_W * scale) as i32, (START_H * scale) as i32, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOMOVE);
-        glass(hwnd);
         let win = Win::new(hwnd, dev.clone(), scale)?;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Box::into_raw(Box::new(win)) as isize);
         OPEN.with(|o| o.set(hwnd.0 as isize));
@@ -240,9 +239,6 @@ pub fn raise(h: HWND) {
 const CAPTION: u32 = 0xFFFF_FFFF;
 const CAPTION_TEXT: u32 = 0xFFFF_FFFF;
 
-/// The window's colour where Windows shows no Mica (transparency off).
-const SOLID: Rgba = Rgba(0x20, 0x20, 0x20, 0xFF);
-
 /// Dark title bar and Windows 11's Mica behind the whole window.
 pub fn glass(hwnd: HWND) {
     unsafe {
@@ -256,6 +252,47 @@ pub fn glass(hwnd: HWND) {
         let _ = DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, &kind as *const _ as *const std::ffi::c_void, size_of_val(&kind) as u32);
         let m = MARGINS { cxLeftWidth: -1, cxRightWidth: -1, cyTopHeight: -1, cyBottomHeight: -1 };
         let _ = DwmExtendFrameIntoClientArea(hwnd, &m);
+    }
+}
+
+/// Settings uses Windows' desktop acrylic instead of wallpaper-only Mica.
+fn settings_native_glass(hwnd: HWND, dark: bool, try_acrylic: bool) -> bool {
+    unsafe {
+        let dark = BOOL(i32::from(dark));
+        let _ = DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, (&dark as *const BOOL).cast(), size_of::<BOOL>() as u32);
+        for (attr, color) in [(DWMWA_CAPTION_COLOR, CAPTION), (DWMWA_TEXT_COLOR, CAPTION_TEXT)] {
+            let _ = DwmSetWindowAttribute(hwnd, attr, (&color as *const u32).cast(), size_of::<u32>() as u32);
+        }
+        let attr = |kind: windows::Win32::Graphics::Dwm::DWM_SYSTEMBACKDROP_TYPE| {
+            DwmSetWindowAttribute(hwnd, DWMWA_SYSTEMBACKDROP_TYPE, (&kind as *const windows::Win32::Graphics::Dwm::DWM_SYSTEMBACKDROP_TYPE).cast(), size_of_val(&kind) as u32)
+        };
+        let frame = MARGINS { cxLeftWidth: -1, cxRightWidth: -1, cyTopHeight: -1, cyBottomHeight: -1 };
+        if try_acrylic && attr(DWMSBT_TRANSIENTWINDOW).is_ok() && DwmExtendFrameIntoClientArea(hwnd, &frame).is_ok() {
+            return true;
+        }
+        let _ = attr(DWMSBT_NONE);
+        let _ = DwmExtendFrameIntoClientArea(hwnd, &MARGINS::default());
+        false
+    }
+}
+
+/// Follow the island's light/dark ink, not its unrelated accent or opacity.
+fn settings_theme(island: &Theme) -> Theme {
+    let (text, subtext, accent, tint) = if liquid::light_ink(island.text) {
+        (Rgba(246, 251, 255, 255), Rgba(219, 234, 251, 255), Rgba(142, 198, 255, 255), Rgba(12, 25, 46, 174))
+    } else {
+        (Rgba(10, 25, 45, 255), Rgba(22, 46, 73, 255), Rgba(20, 72, 151, 255), Rgba(232, 248, 255, 170))
+    };
+    Theme { text, subtext, accent, tint, ..Theme::default() }
+}
+
+fn settings_base(theme: &Theme, solid: bool) -> Rgba {
+    if !solid {
+        theme.tint
+    } else if liquid::light_ink(theme.text) {
+        Rgba(23, 39, 64, 255)
+    } else {
+        Rgba(224, 241, 254, 255)
     }
 }
 
@@ -311,6 +348,7 @@ impl Win {
             finger: None,
             tracking: false,
             scale,
+            material: None,
         })
     }
 
@@ -324,6 +362,11 @@ impl Win {
                     let _ = SetWindowPos(self.hwnd, None, r.left, r.top, r.right - r.left, r.bottom - r.top, SWP_NOZORDER | SWP_NOACTIVATE);
                 }
                 self.layout();
+            }
+            WM_THEMECHANGED | WM_SETTINGCHANGE | WM_DWMCOMPOSITIONCHANGED => {
+                self.material = None;
+                self.redraw();
+                return None;
             }
             WM_ACTIVATE => {
                 // Pick up edits made in the file or the island meanwhile.
@@ -486,15 +529,23 @@ impl Win {
     }
 
     fn redraw(&mut self) {
-        let accent = self.view.cfg.active_theme().accent;
-        let theme = Theme { text: WHITE, subtext: faint(0x9E), accent: Rgba(accent.0, accent.1, accent.2, 0xFF), ..Theme::default() };
+        let theme = settings_theme(&liquid::island_theme(&self.view.cfg.active_theme()));
+        let dark = liquid::light_ink(theme.text);
+        let allowed = crate::render::transparency_enabled();
+        let acrylic = match self.material {
+            Some((was_dark, was_allowed, native)) if was_dark == dark && was_allowed == allowed => native,
+            _ => {
+                let native = settings_native_glass(self.hwnd, dark, allowed);
+                self.material = Some((dark, allowed, native));
+                native
+            }
+        };
         let mut hits = Vec::new();
         let surface = self.surface.clone();
         let dwrite = self.dev.dwrite.clone();
         self.view.clamp_scroll();
-        let blur = crate::render::transparency_enabled();
         let view = &self.view;
-        let res = draw_on(&surface, &dwrite, &self.text, &theme, self.scale, |p| view.draw(p, !blur, &mut hits));
+        let res = draw_on(&surface, &dwrite, &self.text, &theme, self.scale, |p| view.draw(p, !acrylic, &mut hits));
         if let Err(e) = res {
             log::debug(&format!("settings draw failed: {e}"));
         }
@@ -604,32 +655,26 @@ impl Win {
 }
 
 impl View {
-    /// The whole window; `backdrop` when Windows paints no glass behind it.
-    fn draw(&self, p: &mut Painter, backdrop: bool, hits: &mut Vec<(RectF, Hit)>) {
+    /// A color veil over native acrylic, or a readable opaque fallback.
+    fn draw(&self, p: &mut Painter, solid: bool, hits: &mut Vec<(RectF, Hit)>) {
         let (w, h) = self.size;
-        if backdrop {
-            p.round_rect(RectF { x: 0.0, y: 0.0, w, h }, 0.0, SOLID);
-        }
-        self.draw_sidebar(p, h, hits);
+        let area = RectF { x: 0.0, y: 0.0, w, h };
+        p.round_rect(area, 0.0, settings_base(p.theme, solid));
+        p.sheen(area, 0.0, WHITE, if liquid::light_ink(p.theme.text) { 0x08 } else { 0x24 });
+        let rail = RectF { x: 0.0, y: 0.0, w: SIDEBAR_W, h };
+        p.round_rect(rail, 0.0, ink_layer(p, if liquid::light_ink(p.theme.text) { 0x08 } else { 0x09 }));
+        p.round_rect(RectF { x: SIDEBAR_W - 1.0, w: 1.0, ..rail }, 0.0, ink_layer(p, 0x16));
+        self.draw_sidebar(p, hits);
         self.draw_page(p, RectF { x: SIDEBAR_W, y: 0.0, w: w - SIDEBAR_W, h }, hits);
     }
 
-    fn draw_sidebar(&self, p: &mut Painter, h: f32, hits: &mut Vec<(RectF, Hit)>) {
+    fn draw_sidebar(&self, p: &mut Painter, hits: &mut Vec<(RectF, Hit)>) {
         draw_brand(p);
         for (i, page) in self.pages.iter().enumerate() {
             let r = RectF { x: NAV_X, y: NAV_TOP + i as f32 * NAV_STEP, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H };
             self.draw_nav(p, r, page, i == self.page);
             hits.push((r, Hit::Nav(i)));
         }
-        if let Some(r) = support_spot(h, self.pages.len()) {
-            self.draw_support(p, r);
-            hits.push((r, Hit::Support));
-        }
-    }
-
-    /// The sidebar's Support link: a heart and its words, lit on hover.
-    fn draw_support(&self, p: &mut Painter, r: RectF) {
-        nav_item(p, r, self.ptr.look(r), false, SUPPORT_PINK, '\u{EB52}', tr("Support PixelPerch"));
     }
 
     /// One page in the sidebar: its icon in its colour and its name, on a
@@ -715,7 +760,6 @@ impl View {
         let cw = isl.collapsed_w.min(r.w / 2.0 - 40.0);
         let closed = RectF { x: r.x + r.w * 0.25 - cw / 2.0, y: r.y + r.h / 2.0 - isl.collapsed_h / 2.0, w: cw, h: isl.collapsed_h };
         p.round_rect(closed, isl.radius_collapsed.min(closed.h / 2.0), fill);
-        p.circle(closed.x + closed.w - 18.0, closed.y + closed.h / 2.0, 3.5, theme.accent);
         let k = (r.h - 24.0) / isl.expanded_h;
         let open = RectF { w: isl.expanded_w * k, h: isl.expanded_h * k, x: r.x + r.w * 0.72 - isl.expanded_w * k / 2.0, y: r.y + 12.0 };
         p.round_rect(open, isl.radius_expanded * k, fill);
@@ -796,10 +840,10 @@ impl View {
         let w = r.w - 2.0 * INSET - if room > 0.0 { room + 16.0 } else { 0.0 };
         let has_desc = !row.desc.is_empty();
         let top = if row.control.is_block() || has_desc { r.y + 12.0 } else { r.y + (r.h - 20.0) / 2.0 };
-        let label = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+        let label = TextStyle { size: 14.0, color: p.theme.text, ..TextStyle::default() };
         p.text(tr(row.label), RectF { x: r.x + INSET, y: top, w, h: 20.0 }, &label);
         if has_desc {
-            let d = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+            let d = TextStyle { size: 12.0, color: p.theme.subtext, ..TextStyle::default() };
             p.text(tr(row.desc), RectF { x: r.x + INSET, y: top + 21.0, w, h: 18.0 }, &d);
         }
     }
@@ -815,7 +859,7 @@ impl View {
         let hit = RectF { x: track.x - 10.0, y: cy - 14.0, w: track.w + 20.0, h: 28.0 };
         let look = if dragged { Look::Pressed } else { self.ptr.look(hit) };
         widgets::slider(p, track, (v - min) / (max - min), look);
-        let st = TextStyle { size: 12.0, color: faint(0xC8), align: Align::Right, mono: true, ..TextStyle::default() };
+        let st = TextStyle { size: 12.0, color: p.theme.subtext, align: Align::Right, mono: true, ..TextStyle::default() };
         p.text(&format!("{}{unit}", slider_toml(v, *step)), RectF { x: track.x - VALUE_W, y: cy - 9.0, w: VALUE_W - 16.0, h: 18.0 }, &st);
         hits.push((hit, Hit::Slider(i, track)));
     }
@@ -868,17 +912,17 @@ impl View {
     fn draw_chips(&self, p: &mut Painter, r: RectF, list: &[String], hint: &str, off: fn(String) -> Hit, hits: &mut Vec<(RectF, Hit)>) {
         let y = r.y + 58.0;
         if list.is_empty() {
-            let st = TextStyle { size: 12.0, color: faint(0x80), ..TextStyle::default() };
+            let st = TextStyle { size: 12.0, color: p.theme.subtext, ..TextStyle::default() };
             p.text(hint, RectF { x: r.x + INSET, y, w: r.w - 2.0 * INSET, h: 20.0 }, &st);
             return;
         }
-        let st = TextStyle { size: 12.0, color: WHITE, ..TextStyle::default() };
+        let st = TextStyle { size: 12.0, color: p.theme.text, ..TextStyle::default() };
         let mut x = r.x + INSET;
         for app in list {
             let w = p.text_width(app, &st).ceil() + 40.0;
             let chip = RectF { x, y, w, h: 28.0 };
-            p.round_rect(chip, R_CONTROL, faint(0x14));
-            p.round_rect_stroke(chip, R_CONTROL, 1.0, faint(0x14));
+            p.round_rect(chip, R_CONTROL, ink_layer(p, 0x14));
+            p.round_rect_stroke(chip, R_CONTROL, 1.0, ink_layer(p, 0x20));
             p.text(app, RectF { x: chip.x + 12.0, w: chip.w - 34.0, ..chip }, &st);
             let x_btn = RectF { x: chip.x + chip.w - 26.0, w: 24.0, ..chip };
             widgets::cross(p, &self.ptr, x_btn, 9.0);
@@ -895,15 +939,6 @@ impl View {
     }
 }
 
-/// A tiny island as the logo, the app's name and "Settings".
-/// Where the Support link sits: at the sidebar's foot, when that is
-/// clear of the pages above it; otherwise only the About card has it.
-fn support_spot(h: f32, pages: usize) -> Option<RectF> {
-    let y = h - SUPPORT_FOOT - NAV_H;
-    let below_pages = NAV_TOP + pages as f32 * NAV_STEP;
-    (y >= below_pages).then_some(RectF { x: NAV_X, y, w: SIDEBAR_W - 2.0 * NAV_X, h: NAV_H })
-}
-
 /// A sidebar line, as Windows' navigation draws it: lit under the pointer;
 /// when chosen, on a lighter layer with a short accent bar at its start.
 fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph: char, name: &str) {
@@ -913,15 +948,19 @@ fn nav_item(p: &mut Painter, r: RectF, look: Look, on: bool, colour: Rgba, glyph
         (false, Look::Pressed) => 0x06,
         (false, Look::Idle) => 0x00,
     };
-    if fill > 0 {
-        p.round_rect(r, R_CONTROL, faint(fill));
+    if on {
+        let accent = p.theme.accent;
+        p.round_rect(r, R_CONTROL + 3.0, Rgba(accent.0, accent.1, accent.2, 0x23));
+        p.round_rect_stroke(r, R_CONTROL + 3.0, 1.0, Rgba(accent.0, accent.1, accent.2, 0x36));
+    } else if fill > 0 {
+        p.round_rect(r, R_CONTROL + 3.0, ink_layer(p, fill));
     }
     if on {
         let bar = RectF { x: r.x, y: r.y + (r.h - NAV_BAR_H) / 2.0, w: NAV_BAR_W, h: NAV_BAR_H };
         p.round_rect(bar, NAV_BAR_W / 2.0, p.theme.accent);
     }
-    p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, colour);
-    let st = TextStyle { size: 14.0, color: WHITE, ..TextStyle::default() };
+    p.icon(glyph, RectF { x: r.x + 14.0, w: NAV_ICON, ..r }, NAV_ICON, if on { p.theme.accent } else if liquid::light_ink(p.theme.text) { colour } else { p.theme.subtext });
+    let st = TextStyle { size: 14.0, color: p.theme.text, ..TextStyle::default() };
     p.text(name, RectF { x: r.x + 44.0, w: r.w - 50.0, ..r }, &st);
 }
 
@@ -930,17 +969,17 @@ fn draw_brand(p: &mut Painter) {
     let accent = p.theme.accent;
     p.round_rect(RectF { x: 20.0, y: 32.0, w: 26.0, h: 10.0 }, 5.0, Rgba(0, 0, 0, 0xFF));
     p.circle(41.0, 37.0, 2.0, accent);
-    let title = TextStyle { size: 14.0, weight: 600, color: WHITE, ..TextStyle::default() };
+    let title = TextStyle { size: 14.0, weight: 600, color: p.theme.text, ..TextStyle::default() };
     p.text("PixelPerch", RectF { x: 56.0, y: 22.0, w: 160.0, h: 20.0 }, &title);
-    let sub = TextStyle { size: 12.0, color: faint(0xA8), ..TextStyle::default() };
+    let sub = TextStyle { size: 12.0, color: p.theme.subtext, ..TextStyle::default() };
     p.text(tr("Settings"), RectF { x: 56.0, y: 41.0, w: 160.0, h: 16.0 }, &sub);
 }
 
 /// The page's title, large as Windows' Settings has it, with its one line under it.
 fn draw_head(p: &mut Painter, page: &Page, x: f32, w: f32) {
-    let title = TextStyle { size: 28.0, weight: 600, color: WHITE, ..TextStyle::default() };
+    let title = TextStyle { size: 28.0, weight: 600, color: p.theme.text, ..TextStyle::default() };
     p.text(tr(page.title), RectF { x, y: TITLE_Y, w, h: 38.0 }, &title);
-    let sub = TextStyle { size: 13.0, color: faint(0xA8), ..TextStyle::default() };
+    let sub = TextStyle { size: 13.0, color: p.theme.subtext, ..TextStyle::default() };
     p.text(tr(page.subtitle), RectF { x, y: SUBTITLE_Y, w, h: 20.0 }, &sub);
 }
 
@@ -1021,7 +1060,7 @@ pub fn aurora(p: &mut Painter, w: f32, h: f32) {
 }
 
 fn draw_data(p: &mut Painter, ptr: &Pointer, r: RectF, hits: &mut Vec<(RectF, Hit)>) {
-    let mono = TextStyle { size: 12.0, color: faint(0xD8), mono: true, ..TextStyle::default() };
+    let mono = TextStyle { size: 12.0, color: p.theme.subtext, mono: true, ..TextStyle::default() };
     let dir = config::data_dir();
     p.text(&dir.to_string_lossy(), RectF { x: r.x + INSET, y: r.y + 58.0, w: r.w - 2.0 * INSET, h: 18.0 }, &mono);
     draw_buttons(p, ptr, r.x + INSET, r.y + 86.0, [(tr("Open data folder"), Hit::OpenData), (tr("Open config file"), Hit::OpenConfig)], hits);
@@ -1050,7 +1089,7 @@ fn update_words(s: &Status) -> (Option<String>, &'static str, Hit) {
 
 fn draw_updates(p: &mut Painter, ptr: &Pointer, r: RectF, status: &Status, hits: &mut Vec<(RectF, Hit)>) {
     let (words, label, hit) = update_words(status);
-    let st = TextStyle { size: 12.0, color: faint(0xD8), ..TextStyle::default() };
+    let st = TextStyle { size: 12.0, color: p.theme.subtext, ..TextStyle::default() };
     let version = trf("Version {}", &[&env!("CARGO_PKG_VERSION")]);
     let line = match words {
         Some(w) => format!("{version} · {w}"),
@@ -1142,12 +1181,14 @@ mod tests {
     }
 
     #[test]
-    fn support_sits_at_the_sidebar_foot_only_when_it_fits_under_the_pages() {
-        let n = pages().len();
-        let r = support_spot(H, n).expect("room at the first size");
-        assert!(r.y >= NAV_TOP + n as f32 * NAV_STEP, "under the last page");
-        assert!(r.y + r.h <= H, "inside the window");
-        assert_eq!(support_spot(NAV_TOP + n as f32 * NAV_STEP, n), None, "no room, no link");
+    fn glass_keeps_a_readable_opaque_fallback_in_both_themes() {
+        for text in [Rgba(244, 251, 255, 255), Rgba(9, 19, 38, 255)] {
+            let theme = settings_theme(&Theme { text, ..Theme::default() });
+            assert_eq!(liquid::light_ink(theme.text), liquid::light_ink(text));
+            assert!(settings_base(&theme, false).3 < 200);
+            assert_eq!(settings_base(&theme, true).3, 255);
+            assert!(theme.accent.2 > theme.accent.1 && theme.accent.1 > theme.accent.0);
+        }
     }
 
     #[test]

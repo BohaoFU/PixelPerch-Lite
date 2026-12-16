@@ -15,6 +15,7 @@ use crate::config::{Rgba, Theme};
 use crate::events::AppEvent;
 use crate::layout::RectF;
 use crate::panels::{Ctx, Panel, PanelId};
+use crate::render::liquid::light_ink;
 use crate::ui::hit::{Action, HitRegion};
 use crate::ui::painter::{Align, Painter, TextStyle};
 
@@ -318,7 +319,6 @@ const DETAIL_ROW_H: f32 = 42.0;
 const HEAD_H: f32 = 30.0;
 const WHEEL_STEP: f32 = 42.0;
 const DANGER: Rgba = Rgba(0xFF, 0x45, 0x3A, 0xFF);
-const ON_ICON: Rgba = Rgba(0x10, 0x10, 0x12, 0xFF);
 const GLYPH_MUTE: char = '\u{E74F}';
 const GLYPH_VOLUME: [char; 4] = ['\u{E992}', '\u{E993}', '\u{E994}', '\u{E995}'];
 const GLYPH_SUN: char = '\u{E706}';
@@ -620,6 +620,7 @@ impl ControlsPanel {
 
     fn draw_outputs(&self, p: &mut Painter, r: RectF, st: &ControlsState, hits: &mut Vec<HitRegion>) {
         let theme = p.theme.clone();
+        let glass = control_glass(&theme);
         card(p, r);
         let head = RectF { x: r.x + 8.0, y: r.y + 6.0, w: r.w - 16.0, h: 26.0 };
         p.icon(GLYPH_BACK, RectF { w: 24.0, ..head }, 11.0, theme.text);
@@ -633,12 +634,12 @@ impl ControlsPanel {
             }
             let row = RectF { x: r.x + 6.0, y, w: r.w - 12.0, h: ROW_H };
             if o.default {
-                p.round_rect(row, 10.0, fade(theme.accent, 0x30));
+                p.round_rect(row, 10.0, glass.track);
             }
             let s = TextStyle { size: 12.0, weight: if o.default { 600 } else { 400 }, color: theme.text, ..TextStyle::default() };
             p.text(&o.name, RectF { x: row.x + 10.0, w: row.w - 40.0, ..row }, &s);
             if o.default {
-                p.icon(GLYPH_CHECK, RectF { x: row.x + row.w - 28.0, w: 24.0, ..row }, 11.0, theme.accent);
+                p.icon(GLYPH_CHECK, RectF { x: row.x + row.w - 28.0, w: 24.0, ..row }, 11.0, glass.fill);
             }
             hits.push(HitRegion { rect: row, action: Action::Ctl(CtlAction::PickOutput(i)), drag: false });
             y += ROW_H + 2.0;
@@ -842,25 +843,75 @@ impl ControlsPanel {
     }
 }
 
-/// An on/off switch like Windows' (accent pill with a dark knob when on).
-fn draw_switch(p: &mut Painter, r: RectF, on: bool) {
-    let theme = p.theme.clone();
-    let knob_r = r.h / 2.0 - 4.0;
-    if on {
-        p.round_rect(r, r.h / 2.0, theme.accent);
-        p.circle(r.x + r.w - r.h / 2.0, r.y + r.h / 2.0, knob_r, ON_ICON);
+/// Controls-only colours: the app-wide accent can still follow the selected
+/// theme. Low-alpha bases and fine inset rims use the existing solid brush.
+#[derive(Clone, Copy)]
+struct ControlGlass {
+    track: Rgba,
+    fill: Rgba,
+    muted_fill: Rgba,
+    thumb: Rgba,
+    thumb_rim: Rgba,
+    quiet_thumb: Rgba,
+    quiet_rim: Rgba,
+    active_tile: Rgba,
+    active_rim: Rgba,
+    active_icon: Rgba,
+}
+
+fn control_glass(theme: &Theme) -> ControlGlass {
+    if light_ink(theme.text) {
+        ControlGlass {
+            track: Rgba(164, 189, 219, 68),
+            fill: Rgba(122, 184, 252, 255),
+            muted_fill: Rgba(118, 143, 171, 224),
+            thumb: Rgba(225, 240, 254, 255),
+            thumb_rim: Rgba(60, 100, 165, 255),
+            quiet_thumb: Rgba(187, 205, 224, 255),
+            quiet_rim: Rgba(113, 140, 169, 255),
+            active_tile: Rgba(79, 140, 222, 81),
+            active_rim: Rgba(160, 205, 254, 174),
+            active_icon: Rgba(247, 252, 255, 255),
+        }
     } else {
-        p.round_rect(r, r.h / 2.0, fade(theme.text, 0x30));
-        p.circle(r.x + r.h / 2.0, r.y + r.h / 2.0, knob_r, theme.text);
+        ControlGlass {
+            track: Rgba(57, 99, 152, 54),
+            fill: Rgba(24, 99, 195, 255),
+            muted_fill: Rgba(76, 110, 151, 217),
+            thumb: Rgba(247, 252, 255, 255),
+            thumb_rim: Rgba(55, 104, 166, 255),
+            quiet_thumb: Rgba(221, 233, 244, 255),
+            quiet_rim: Rgba(90, 119, 153, 255),
+            active_tile: Rgba(117, 178, 248, 145),
+            active_rim: Rgba(71, 132, 204, 155),
+            active_icon: Rgba(9, 38, 76, 255),
+        }
     }
+}
+
+fn draw_control_thumb(p: &mut Painter, x: f32, y: f32, radius: f32, glass: ControlGlass, live: bool) {
+    let (fill, rim) = if live { (glass.thumb, glass.thumb_rim) } else { (glass.quiet_thumb, glass.quiet_rim) };
+    let bounds = RectF { x: x - radius, y: y - radius, w: 2.0 * radius, h: 2.0 * radius };
+    p.circle(x, y, radius, fill);
+    p.round_rect_stroke(bounds, radius, 1.2, rim);
+}
+
+/// An on/off switch with the same glass thumb as the volume controls.
+fn draw_switch(p: &mut Painter, r: RectF, on: bool) {
+    let glass = control_glass(p.theme);
+    let half = r.h / 2.0;
+    p.round_rect(r, half, if on { glass.fill } else { glass.track });
+    let cx = if on { r.x + r.w - half } else { r.x + half };
+    draw_control_thumb(p, cx, r.y + half, half - 4.0, glass, on);
 }
 
 fn draw_row(p: &mut Painter, r: RectF, row: &DetailRow, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
+    let glass = control_glass(&theme);
     let bg = if row.selected { fade(theme.text, 0x18) } else { fade(theme.text, 0x0C) };
     p.round_rect(r, 10.0, bg);
     if row.selected {
-        p.round_rect(RectF { x: r.x + 2.0, y: r.y + 8.0, w: 3.0, h: r.h - 16.0 }, 1.5, theme.accent);
+        p.round_rect(RectF { x: r.x + 2.0, y: r.y + 8.0, w: 3.0, h: r.h - 16.0 }, 1.5, glass.fill);
     }
     p.icon(row.glyph, RectF { x: r.x + 8.0, w: 30.0, ..r }, 14.0, theme.text);
     let right_w = match row.control {
@@ -880,7 +931,7 @@ fn draw_row(p: &mut Painter, r: RectF, row: &DetailRow, hits: &mut Vec<HitRegion
         None => p.text(&row.title, RectF { x: text_x, w: text_w, ..r }, &title),
     }
     if row.selected && row.control == RowControl::None {
-        p.icon(GLYPH_CHECK, RectF { x: r.x + r.w - 30.0, w: 24.0, ..r }, 11.0, theme.accent);
+        p.icon(GLYPH_CHECK, RectF { x: r.x + r.w - 30.0, w: 24.0, ..r }, 11.0, glass.fill);
     }
     let Some(action) = &row.action else { return };
     let hit = match row.control {
@@ -964,8 +1015,16 @@ fn heading(p: &mut Painter, card: RectF, icon: RectF, label: &str, value: Option
 }
 
 fn draw_slider(p: &mut Painter, bar: RectF, value: f32, live: bool, which: Slider, enabled: bool, hits: &mut Vec<HitRegion>) {
-    let c = if live { p.theme.accent } else { p.theme.subtext };
-    p.slider(bar, value, c);
+    let glass = control_glass(p.theme);
+    let cy = bar.y + bar.h / 2.0;
+    let track = RectF { y: cy - 2.0, h: 4.0, ..bar };
+    p.round_rect(track, track.h / 2.0, glass.track);
+    let filled = bar.w * value.clamp(0.0, 1.0);
+    if filled > 0.0 {
+        let progress = RectF { w: filled.max(track.h.min(track.w)), ..track };
+        p.round_rect(progress, track.h / 2.0, if live { glass.fill } else { glass.muted_fill });
+    }
+    draw_control_thumb(p, bar.x + filled, cy, (bar.h / 2.0).min(8.0), glass, live);
     if enabled {
         // A taller grab area than the bar; x and width must match the bar.
         let grab = RectF { y: bar.y - 6.0, h: bar.h + 12.0, ..bar };
@@ -978,12 +1037,16 @@ fn draw_slider(p: &mut Painter, bar: RectF, value: f32, live: bool, which: Slide
 fn draw_tile(p: &mut Painter, cell: RectF, t: &TileSpec, hits: &mut Vec<HitRegion>) {
     let theme = p.theme.clone();
     let btn = RectF { h: cell.h - LABEL_H, ..cell };
+    let glass = control_glass(&theme);
     let (bg, fg) = match t.state {
-        TileState::On => (theme.accent, ON_ICON),
+        TileState::On => (glass.active_tile, glass.active_icon),
         TileState::Off => (fade(theme.text, 0x16), theme.text),
         TileState::Missing => (fade(theme.text, 0x08), fade(theme.subtext, 0x70)),
     };
     p.round_rect(btn, TILE_RADIUS, bg);
+    if t.state == TileState::On {
+        p.round_rect_stroke(btn, TILE_RADIUS, 1.0, glass.active_rim);
+    }
     let live = t.state != TileState::Missing;
     match t.kind {
         TileKind::Split => {
@@ -1238,6 +1301,73 @@ mod tests {
             bluetooth: Some(false),
             ..ControlsState::default()
         }
+    }
+
+    #[test]
+    fn control_glass_is_blue_and_keeps_icons_and_thumbs_legible() {
+        let over = |Rgba(r, g, b, a): Rgba, Rgba(br, bg, bb, _): Rgba| {
+            let mix = |top: u8, bottom: u8| {
+                let a = u32::from(a);
+                ((u32::from(top) * a + u32::from(bottom) * (255 - a) + 127) / 255) as u8
+            };
+            Rgba(mix(r, br), mix(g, bg), mix(b, bb), 255)
+        };
+        let luma = |Rgba(r, g, b, _): Rgba| {
+            let lin = |v: u8| {
+                let x = f64::from(v) / 255.0;
+                if x <= 0.04045 { x / 12.92 } else { ((x + 0.055) / 1.055).powf(2.4) }
+            };
+            0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        };
+        let contrast = |a, b| {
+            let (a, b) = (luma(a), luma(b));
+            (a.max(b) + 0.05) / (a.min(b) + 0.05)
+        };
+        let regular = Theme::default();
+        let chromatic = Theme { tint: Rgba(11, 37, 59, 184), ..regular.clone() };
+        for theme in [regular, chromatic].iter().map(crate::render::liquid::island_theme) {
+            let g = control_glass(&theme);
+            assert_ne!(g.fill, theme.accent);
+            assert_ne!(g.thumb, theme.text);
+            assert_ne!(g.fill, g.muted_fill);
+            assert!(g.fill.2 > g.fill.1 && g.fill.1 > g.fill.0);
+            assert!(g.track.3 < 80 && g.active_tile.3 < 180);
+            assert!(contrast(g.thumb, g.thumb_rim) >= 4.5);
+            for desktop in [Rgba(255, 255, 255, 255), Rgba(0, 0, 0, 255), Rgba(255, 126, 167, 255), Rgba(79, 68, 225, 255)] {
+                let tile = over(g.active_tile, over(theme.tint, desktop));
+                assert!(contrast(g.active_icon, tile) >= 4.5, "desktop {desktop:?}, tile {tile:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn controls_panel_draws_both_blue_tracks_and_keeps_their_drag_areas() {
+        use crate::ui::painter::shot;
+        let mut c = ControlsPanel::new();
+        c.state = Some(ControlsState { volume: Some((0.62, false)), brightness: Some(0.80), ..state() });
+        let area = RectF { x: 0.0, y: 0.0, w: 528.0, h: 202.0 };
+        let mut hits = Vec::new();
+        let backdrop = Rgba(23, 39, 62, 255);
+        let buf = shot::drawn(&shot::device(), (528, 202), 1.0, (0, 0), backdrop, |p| c.draw(p, area, &mut hits));
+        let rules = control_glass(&Theme::default());
+        let test_pixel = |x: u32, y: u32, colour: Rgba| {
+            let i = ((y * 528 + x) * 4) as usize;
+            let expected = [colour.2, colour.1, colour.0, colour.3];
+            assert!(buf[i..i + 4].iter().zip(expected).all(|(actual, expected)| actual.abs_diff(expected) <= 1),
+                "pixel ({x}, {y}): {:?}, expected {expected:?}", &buf[i..i + 4]);
+        };
+        for (slider, y, value) in [(Slider::Volume, 33.0, 0.62), (Slider::Brightness, 137.0, 0.80)] {
+            let hit = hits.iter().find(|h| h.action == Action::Ctl(CtlAction::Slider(slider))).unwrap();
+            assert!(hit.drag);
+            assert_eq!(hit.rect, RectF { x: 14.0, y, w: 193.0, h: 28.0 });
+            test_pixel(36, y as u32 + 14, rules.fill);
+            test_pixel((hit.rect.x + value * hit.rect.w).round() as u32, y as u32 + 14, rules.thumb);
+        }
+        // Rendering a coloured tile must leave both Wi-Fi click targets split.
+        let toggle = hits.iter().find(|h| h.action == Action::Ctl(CtlAction::Toggle(TileId::Wifi))).unwrap();
+        let more = hits.iter().find(|h| h.action == Action::Ctl(CtlAction::More(TileId::Wifi))).unwrap();
+        assert_eq!(toggle.rect.x + toggle.rect.w, more.rect.x);
+        assert!(!toggle.drag && !more.drag);
     }
 
     #[test]

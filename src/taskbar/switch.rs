@@ -28,6 +28,12 @@ const GRACE: u64 = 32;
 const SETTLE: u64 = 48;
 const DEADLINE: u64 = 650;
 
+/// GetMessageTime and the foreground watcher both use wrapping tick counts.
+/// Their messages can be dequeued in either order for the same gesture.
+pub fn released_recently(up: u32, changed: u32) -> bool {
+    up.wrapping_sub(changed) <= 160 || changed.wrapping_sub(up) <= 32
+}
+
 pub struct Plan {
     pub origin: Focus,
     pub target: Option<Panel>, // None is an application
@@ -56,7 +62,13 @@ impl Plan {
             if Some(current) == self.target && !toggle_off {
                 return Step::Satisfied;
             }
-            if front != self.origin || self.stable.is_some() {
+            // Shell hosts can replace their foreground HWND while the
+            // same Start/Search surface animates. Focus names the logical
+            // panel; the owner will still dismiss only the exact HWND just
+            // rechecked in front. Quick remains tied to its starting HWND.
+            let same_source = front == self.origin
+                || matches!(current, Panel::Start | Panel::Search) && Some(current) == self.origin.panel;
+            if !same_source || self.stable.is_some() {
                 return Step::Cancel; // another panel took over
             }
             if age >= GRACE && !self.dismissed {
@@ -86,7 +98,7 @@ impl Plan {
 
 #[cfg(test)]
 mod tests {
-    use super::{Focus, Panel::*, Plan, Step::*};
+    use super::{Focus, Panel::*, Plan, Step::*, released_recently};
 
     const START: Focus = Focus { hwnd: 1, panel: Some(Start) };
     const SEARCH: Focus = Focus { hwnd: 2, panel: Some(Search) };
@@ -147,6 +159,29 @@ mod tests {
         assert_eq!(p.step(START, 640), Wait);
         assert_eq!(p.step(START, 651), Cancel);
         assert_eq!(Plan::new(APP, Some(Start), 0).step(OTHER, 32), Cancel);
+    }
+
+    #[test]
+    fn both_switches_follow_the_native_panel_across_its_hwnd_replacement() {
+        for (from, to) in [(START, SEARCH), (SEARCH, START)] {
+            let mut p = Plan::new(from, to.panel, 0);
+            let bridge = Focus { hwnd: 90, panel: from.panel };
+            assert_eq!(p.step(bridge, 16), Wait);
+            assert_eq!(p.step(bridge, 33), Dismiss);
+            assert_eq!(p.step(bridge, 49), Wait);
+            assert_eq!(p.step(NULL, 65), Wait);
+            assert_eq!(p.step(APP, 80), Wait);
+            assert_eq!(p.step(APP, 128), Dispatch);
+        }
+    }
+
+    #[test]
+    fn release_only_fallback_is_bound_to_the_same_short_gesture() {
+        assert!(released_recently(100, 91));
+        assert!(released_recently(100, 115)); // the user's UP was queued first
+        assert!(released_recently(10, u32::MAX - 4)); // tick rollover
+        assert!(!released_recently(400, 1));
+        assert!(!released_recently(100, 200));
     }
 
     #[test]

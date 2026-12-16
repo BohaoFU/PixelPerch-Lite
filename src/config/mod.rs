@@ -440,9 +440,9 @@ impl QuickButton {
 #[serde(rename_all = "lowercase")]
 pub enum StartLogo {
     /// In the accent colour, like the rest of PixelPerch.
-    #[default]
     Accent,
-    /// Windows' own blue.
+    /// Windows blue.
+    #[default]
     Windows,
 }
 
@@ -595,7 +595,7 @@ impl Default for TaskbarCfg {
             quick: QuickButton::Auto,
             battery: BatteryOpens::Island,
             language: true,
-            start_logo: StartLogo::Accent,
+            start_logo: StartLogo::default(),
             start: true,
             width: BarWidth::Fit,
             _old_clock: serde::de::IgnoredAny,
@@ -896,13 +896,13 @@ mod tests {
     }
 
     #[test]
-    fn the_keyboard_language_shows_and_start_keeps_the_accent_until_chosen() {
+    fn the_keyboard_language_shows_and_start_defaults_to_blue() {
         let t = TaskbarCfg::default();
         assert!(t.language);
-        assert_eq!(t.start_logo, StartLogo::Accent);
-        let c = parse("[taskbar]\nlanguage = false\nstart_logo = \"windows\"\n").unwrap();
+        assert_eq!(t.start_logo, StartLogo::Windows);
+        let c = parse("[taskbar]\nlanguage = false\nstart_logo = \"accent\"\n").unwrap();
         assert!(!c.taskbar.language);
-        assert_eq!(c.taskbar.start_logo, StartLogo::Windows);
+        assert_eq!(c.taskbar.start_logo, StartLogo::Accent);
     }
 
     #[test]

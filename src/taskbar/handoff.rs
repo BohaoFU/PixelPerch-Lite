@@ -10,7 +10,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{PCWSTR, w};
 
 use super::buttons::now_ms;
-use super::switch::{Focus, Panel, Plan, Step};
+use super::switch::{Focus, Panel, Plan, Step, released_recently};
 use super::{BarHit, BatteryOpens, Host, Place, click, quick, winwatch};
 
 pub(super) const TIMER: usize = 18;
@@ -85,7 +85,29 @@ pub(super) struct HandOff {
 
 impl HandOff {
     pub(super) fn note_front_change(&mut self, previous: Option<isize>) {
-        self.previous = previous.map(|h| (h, now_ms() as u32));
+        // Do not erase the click-away candidate as focus briefly goes NULL.
+        if let Some(h) = previous {
+            self.previous = Some((h, now_ms() as u32));
+        }
+    }
+
+    fn released_front(&self, current: Focus, dest: Option<Panel>) -> Focus {
+        // Some Windows shells emit an UP for the Dock after a dismiss layer
+        // already consumed DOWN. For a different shell button, preserve
+        // that transition if the just-dismissed source is still identifiable.
+        // Never infer same-button toggle-off without a matching native DOWN.
+        if current.panel.is_none()
+            && matches!(dest, Some(Panel::Start | Panel::Search))
+            && let Some((previous, changed)) = self.previous
+            && released_recently(unsafe { GetMessageTime() } as u32, changed)
+            && let old = focus(previous)
+            && matches!(old.panel, Some(Panel::Start | Panel::Search))
+            && old.panel != dest
+        {
+            old
+        } else {
+            current
+        }
     }
 
     pub(super) fn cancel(&mut self) {
@@ -134,7 +156,7 @@ impl Host {
                 return true;
             }
             Some((_, _, seen)) => seen,
-            None => front, // the shell sometimes consumes DOWN, but forwards UP
+            None => self.handoff.released_front(front, dest),
         };
         if dest.is_none() && origin.panel.is_none() && front.panel.is_none() {
             return false; // ordinary app click: keep native minimize/preview behavior
