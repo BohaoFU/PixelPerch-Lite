@@ -96,9 +96,54 @@ impl Plan {
     }
 }
 
+// A released click that really dismissed Start can lose the first Win+S
+// to the shell settling. Verify only this direction, and allow at most one
+// alternate Search command while the original post-dismiss foreground and
+// input timestamps are still current. Other transitions stay untouched.
+const SEARCH_RETRY_AFTER: u64 = 300;
+const SEARCH_RETRY_DEADLINE: u64 = 560;
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SearchStep {
+    Wait,
+    Open,
+    Satisfied,
+    Cancel,
+}
+
+pub struct SearchCheck {
+    front: Focus,
+    sent_at: u64,
+    prior_input: u32,
+}
+
+impl SearchCheck {
+    pub fn new(front: Focus, sent_at: u64, prior_input: u32) -> Self {
+        Self { front, sent_at, prior_input }
+    }
+
+    pub fn step(&self, front: Focus, now: u64, last_input: Option<u32>, saw_search: bool) -> SearchStep {
+        if saw_search || front.panel == Some(Panel::Search) {
+            return SearchStep::Satisfied;
+        }
+        let age = now.saturating_sub(self.sent_at);
+        if age >= SEARCH_RETRY_DEADLINE
+            || !last_input.is_some_and(|t| t == self.prior_input || t == self.sent_at as u32)
+            || (front.hwnd != 0 && front != self.front)
+        {
+            return SearchStep::Cancel;
+        }
+        if age >= SEARCH_RETRY_AFTER && front == self.front { SearchStep::Open } else { SearchStep::Wait }
+    }
+
+    pub fn accepts_input(&self, last_input: Option<u32>) -> bool {
+        last_input.is_some_and(|t| t == self.prior_input || t == self.sent_at as u32)
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Focus, Panel::*, Plan, Step::*, released_recently};
+    use super::{Focus, Panel::*, Plan, SearchCheck, SearchStep, Step::*, released_recently};
 
     const START: Focus = Focus { hwnd: 1, panel: Some(Start) };
     const SEARCH: Focus = Focus { hwnd: 2, panel: Some(Search) };
@@ -182,6 +227,28 @@ mod tests {
         assert!(released_recently(10, u32::MAX - 4)); // tick rollover
         assert!(!released_recently(400, 1));
         assert!(!released_recently(100, 200));
+    }
+
+    #[test]
+    fn verify_start_to_search_before_retrying_at_most_once() {
+        let check = SearchCheck::new(APP, 100, 95);
+        assert_eq!(check.step(APP, 399, Some(100), false), SearchStep::Wait);
+        assert_eq!(check.step(SEARCH, 140, Some(100), false), SearchStep::Satisfied);
+        assert_eq!(check.step(APP, 410, Some(100), true), SearchStep::Satisfied, "search opened and closed during the probe");
+        assert_eq!(check.step(APP, 400, Some(100), false), SearchStep::Open);
+        assert_eq!(check.step(APP, 660, Some(100), false), SearchStep::Cancel);
+    }
+
+    #[test]
+    fn do_not_retry_search_after_new_focus_or_new_user_input() {
+        let check = SearchCheck::new(APP, u64::from(u32::MAX) + 12, 2);
+        let now = u64::from(u32::MAX) + 322;
+        assert_eq!(check.step(OTHER, now, Some(11), false), SearchStep::Cancel);
+        assert_eq!(check.step(APP, now, Some(145), false), SearchStep::Cancel);
+        assert_eq!(check.step(APP, now, None, false), SearchStep::Cancel);
+        assert_eq!(check.step(NULL, now, Some(11), false), SearchStep::Wait);
+        assert_eq!(check.step(APP, now, Some(2), false), SearchStep::Open);
+        assert_eq!(check.step(APP, now, Some(11), false), SearchStep::Open);
     }
 
     #[test]

@@ -2,7 +2,7 @@
 //! fake second click, worker thread, or timer when there is nothing to do.
 use windows::Win32::Foundation::{HANDLE, HWND};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, VK_CONTROL, VK_ESCAPE, VK_LBUTTON, VK_LWIN, VK_MENU, VK_RBUTTON, VK_RWIN, VK_SHIFT,
+    GetAsyncKeyState, GetLastInputInfo, LASTINPUTINFO, VK_CONTROL, VK_ESCAPE, VK_LBUTTON, VK_LWIN, VK_MENU, VK_RBUTTON, VK_RWIN, VK_SHIFT,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     GetMessageTime, GetPropW, KillTimer, RemovePropW, SetPropW, SetTimer, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN,
@@ -10,7 +10,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::{PCWSTR, w};
 
 use super::buttons::now_ms;
-use super::switch::{Focus, Panel, Plan, Step, released_recently};
+use super::switch::{Focus, Panel, Plan, SearchCheck, SearchStep, Step, released_recently};
 use super::{BarHit, BatteryOpens, Host, Place, click, quick, winwatch};
 
 pub(super) const TIMER: usize = 18;
@@ -27,6 +27,7 @@ const DISMISSED: usize = 3;
 const DISPATCHED: usize = 4;
 const SATISFIED: usize = 5;
 const CANCELLED: usize = 6;
+const SEARCH_RETRIED: usize = 7;
 
 fn mark(hwnd: HWND, prop: PCWSTR, n: usize) {
     unsafe { let _ = SetPropW(hwnd, prop, Some(HANDLE(n as *mut _))); }
@@ -60,6 +61,11 @@ fn current() -> Focus {
     focus(winwatch::foreground().unwrap_or(0))
 }
 
+fn last_input() -> Option<u32> {
+    let mut info = LASTINPUTINFO { cbSize: size_of::<LASTINPUTINFO>() as u32, ..Default::default() };
+    unsafe { GetLastInputInfo(&mut info) }.as_bool().then_some(info.dwTime)
+}
+
 fn target(hit: BarHit, battery: BatteryOpens) -> Option<Panel> {
     match hit {
         BarHit::Start => Some(Panel::Start),
@@ -74,6 +80,8 @@ struct Pending {
     hit: BarHit,
     task: Option<super::tasks::Group>,
     plan: Plan,
+    search: Option<SearchCheck>,
+    saw_search: bool,
 }
 
 #[derive(Default)]
@@ -88,6 +96,11 @@ impl HandOff {
         // Do not erase the click-away candidate as focus briefly goes NULL.
         if let Some(h) = previous {
             self.previous = Some((h, now_ms() as u32));
+            if let Some(p) = self.pending.as_mut().filter(|p| p.search.is_some())
+                && focus(h).panel == Some(Panel::Search)
+            {
+                p.saw_search = true;
+            }
         }
     }
 
@@ -155,6 +168,7 @@ impl Host {
                 mark(bar, STATE, CANCELLED);
                 return true;
             }
+            Some((_, _, seen)) if dest == Some(Panel::Search) && seen.panel.is_none() => self.handoff.released_front(seen, dest),
             Some((_, _, seen)) => seen,
             None => self.handoff.released_front(front, dest),
         };
@@ -168,7 +182,7 @@ impl Host {
             return true;
         }
         mark(bar, STATE, WAITING);
-        self.handoff.pending = Some(Pending { bar, hit, task, plan: Plan::new(origin, dest, now_ms()) });
+        self.handoff.pending = Some(Pending { bar, hit, task, plan: Plan::new(origin, dest, now_ms()), search: None, saw_search: false });
         self.switch_tick(i);
         true
     }
@@ -185,11 +199,32 @@ impl Host {
         // Never combine a delayed shell shortcut with a user's modifier.
         let interrupted = [VK_LBUTTON, VK_RBUTTON, VK_ESCAPE, VK_CONTROL, VK_MENU, VK_SHIFT, VK_LWIN, VK_RWIN]
             .iter().any(|k| unsafe { GetAsyncKeyState(i32::from(k.0)) } < 0);
-        let step = if interrupted || self.bars[i].hiding.place() != Place::Out {
-            Step::Cancel
-        } else {
-            p.plan.step(front, now_ms())
-        };
+        let interrupted = interrupted || self.bars[i].hiding.place() != Place::Out;
+        if let Some(probe) = p.search.take() {
+            let result = if interrupted {
+                SearchStep::Cancel
+            } else {
+                probe.step(front, now_ms(), last_input(), p.saw_search)
+            };
+            if result == SearchStep::Wait {
+                p.search = Some(probe);
+                self.handoff.pending = Some(p);
+                return;
+            }
+            unsafe { let _ = KillTimer(Some(hwnd), TIMER); }
+            match result {
+                SearchStep::Open if winwatch::foreground() == Some(front.hwnd) && probe.accepts_input(last_input()) => {
+                    // Microsoft documents Win+Q as the alternate Search key.
+                    // The timer is already stopped: no open/close retry loop.
+                    crate::controls::system::send_keys(&[VK_LWIN.0, u16::from(b'Q')]);
+                    mark(hwnd, STATE, SEARCH_RETRIED);
+                }
+                SearchStep::Satisfied => mark(hwnd, STATE, SATISFIED),
+                _ => mark(hwnd, STATE, CANCELLED),
+            }
+            return;
+        }
+        let step = if interrupted { Step::Cancel } else { p.plan.step(front, now_ms()) };
         if matches!(step, Step::Wait | Step::Dismiss) {
             if step == Step::Dismiss && winwatch::foreground() == Some(front.hwnd) {
                 // Only the previously identified foreground panel, once.
@@ -201,6 +236,22 @@ impl Host {
                 mark(hwnd, STATE, DISMISSED);
             }
             self.handoff.pending = Some(p);
+            return;
+        }
+        if step == Step::Dispatch && p.plan.origin.panel == Some(Panel::Start) && p.plan.target == Some(Panel::Search)
+            && winwatch::foreground() == Some(front.hwnd)
+            && let Some(input) = last_input()
+        {
+            let sent = now_ms();
+            if crate::controls::system::send_keys_at(&[VK_LWIN.0, u16::from(b'S')], sent as u32) {
+                mark(hwnd, STATE, DISPATCHED);
+                p.search = Some(SearchCheck::new(front, sent, input));
+                self.handoff.pending = Some(p);
+                return;
+            }
+            // No second attempt after Windows rejected a partial input batch.
+            unsafe { let _ = KillTimer(Some(hwnd), TIMER); }
+            mark(hwnd, STATE, CANCELLED);
             return;
         }
         unsafe { let _ = KillTimer(Some(hwnd), TIMER); }

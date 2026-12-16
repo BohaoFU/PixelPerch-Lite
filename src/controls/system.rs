@@ -41,18 +41,22 @@ pub fn key_sequence(keys: &[u16]) -> Vec<(u16, bool)> {
 }
 
 pub fn send_keys(keys: &[u16]) {
+    let _ = send_keys_at(keys, 0);
+}
+
+/// For the Dock's short hand-off, stamp only our own injected keys so it
+/// can tell them apart from a new user action. Zero keeps the default.
+pub(crate) fn send_keys_at(keys: &[u16], time: u32) -> bool {
     let inputs: Vec<INPUT> = key_sequence(keys)
         .into_iter()
         .map(|(vk, up)| INPUT {
             r#type: INPUT_KEYBOARD,
             Anonymous: INPUT_0 {
-                ki: KEYBDINPUT { wVk: VIRTUAL_KEY(vk), dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, ..Default::default() },
+                ki: KEYBDINPUT { wVk: VIRTUAL_KEY(vk), dwFlags: if up { KEYEVENTF_KEYUP } else { KEYBD_EVENT_FLAGS(0) }, time, ..Default::default() },
             },
         })
         .collect();
-    unsafe {
-        SendInput(&inputs, size_of::<INPUT>() as i32);
-    }
+    unsafe { SendInput(&inputs, size_of::<INPUT>() as i32) as usize == inputs.len() }
 }
 
 /// Opens a Windows page or flyout (`ms-settings:…`, `ms-availablenetworks:`).
