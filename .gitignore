@@ -1,0 +1,15 @@
+# Generated and machine-local; never commit profiles, output, or credentials.
+/target/
+/data/
+/app/
+/dist/
+/.tmp/
+*.exe
+*.dll
+*.msix
+*.pfx
+*.pem
+*.key
+*.log
+.env
+.env.*

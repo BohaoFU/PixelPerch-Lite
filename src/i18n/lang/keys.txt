@@ -1,0 +1,445 @@
++{} more
+Accent colour
+Accessibility
+Airplane mode
+All
+All apps
+Always
+Animation speed
+Appearance
+Apps not kept
+Apps on each screen
+Area
+Auto-hide
+Battery opens
+Behaviour
+Black
+Bluetooth
+Bluetooth devices
+Bluetooth devices disconnecting
+Bluetooth is off
+Bottom
+Brightness
+Brightness can't be changed on this screen
+Built-in screen
+Calm
+Cancel
+Caps Lock
+Cast
+Change
+Check for updates
+Choose files
+Clear
+Clear unpinned?
+Clicking an item also pastes it where you were typing
+Clipboard
+Clipboard history
+Clipboard history, screenshots and wallpapers
+Clock
+Clock on the dock
+Close
+Close after leaving
+Close all windows
+Close window
+Closed corners
+Closed height
+Closed width
+Color filters
+Colours of the island
+Connect
+Connected
+Connected, secured
+Convert
+Convert files
+Converted
+Copied, and kept in the Tools tab
+Copy
+Copy screenshots
+Copy text, links, pictures or files and they show up here
+Ctrl+Print Screen
+Ctrl+Shift+S
+Data & about
+Data folder
+Delete settings and history too
+Desktop PCs only
+Disconnect
+Disconnected
+Down and up beside the icon, every second
+Drag all
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc
+Drop files here
+Drop pictures, videos or documents here
+Duplicate
+Dynamic Island and dock
+Empty pill
+End task
+Energy saver
+Every screen
+Extend
+File shelf
+Files
+Fit
+Fitted to its apps, or along the whole edge like Windows' taskbar
+Floating
+Floating shape only
+Folder
+Follow mouse
+Forest
+Frequent
+Full over maximised windows
+Full width
+Games and videos get the whole screen
+Gap from edge
+Gap from top
+General
+Get LibreOffice
+GitHub couldn't be asked
+Glass
+Graphite
+Hang from the edge like the notch, or float above it
+Hanging
+Hanging joins the top edge like a laptop notch
+Hidden
+Hidden (password). Click to copy it again.
+Hidden on screen and encrypted for your Windows account
+Hide in fullscreen
+Hide the dock
+Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.
+Hold it down and drag
+How fast the dock moves
+How large the app icons are
+How long the pointer rests before it opens
+How long volume, caps lock… popups stay
+How quickly the island opens and closes
+How thick the dock is
+How thick the line is over maximised windows
+Icon size
+Icon zoom
+Icons grow under the pointer
+Images
+Install
+Install and restart
+Install update
+Installing…
+Into Word it needs Office or LibreOffice
+Into another format
+Island
+It couldn't be put in that folder: {}
+It couldn't be saved
+It couldn't be started: {}
+It is in {}
+It starts with Windows, for this account only.
+Items to keep
+Its level; a click opens the volume, the wheel over it turns it
+Its settings and history are gone too.
+Its settings are kept for the next time.
+Keep on the shelf
+Keep password copies
+Keep pill
+Keep room for the island
+Keep what you copy
+Kept in the Tools tab
+Keyboard language
+Language
+Left
+Length
+LibreOffice couldn't convert that file
+LibreOffice isn't there any more
+LibreOffice took too long
+Light
+Links
+Liquid glass
+Live captions
+Loading controls…
+Look for updates
+Looking…
+Looking… Windows may ask for your location first
+Lower shows more of what is behind the island and the dock
+Magnifier
+Main screen
+Make it…
+Make them… (one PDF for all)
+Maximised and snapped windows stop below it
+Microphone
+Microphone in use
+Microphone is muted
+Microphone mute
+Microphone on the dock
+Mobile hotspot
+Mobile hotspot isn't available on this connection
+Mono
+Mono audio
+More Bluetooth settings
+More Wi-Fi settings
+More accessibility settings
+More apps
+More display settings
+More files
+Move
+Muted
+Narrator
+Nearby sharing
+Needs Office or LibreOffice (free)
+Needs a password: opening Windows' Wi-Fi list
+Network on the dock
+Network speed always shown
+Never
+Next to the original, which is unchanged
+Night light
+Night light can't be changed on this Windows build
+No Wi-Fi adapter
+No app is playing sound
+No matches
+No networks found
+No output device
+No paired devices
+No screenshot
+No sound device
+No wireless displays found
+None. Use the button on a clipboard item to skip its app.
+Normal
+Not adjustable on this screen
+Not all converted
+Not available
+Not connected
+Not converted
+Not converted: {}
+Not converted: {} and {} more
+Not supported on this Windows build
+Not there now
+Notch
+Nothing came out of that file
+Nothing copied yet
+Ocean
+Of the words in the island, the dock and Settings
+Off
+Off: the Windows key still opens Start
+Office couldn't be started
+Office couldn't convert that file
+Office took too long
+On
+On GitHub, every 10 minutes; they are installed when you say so
+One moment
+Only that screen's
+Opacity
+Open
+Open PixelPerch when you sign in
+Open after hovering
+Open config file
+Open corners
+Open data folder
+Open height
+Open network
+Open width
+Opens Windows' search
+Over maximised windows
+PC screen only
+Paired
+Paste on click
+Pause notch
+Paused
+Pick an area or a window, from any app
+Pin to taskbar
+Pinned
+Pinned items are always kept
+PixelPerch Settings
+PixelPerch Setup
+PixelPerch is removed
+PixelPerch is running
+PixelPerch is still in use: {}
+PixelPerch is still running and couldn't be closed: {}
+PixelPerch isn't in that folder any more
+PixelPerch needs Windows 11.
+PixelPerch's controls on the island, or Windows' quick settings
+PixelPerch's own dock
+Popup time
+Popups
+Project
+Project page
+Push the pointer against the edge to bring the dock back
+Quick
+Quick Controls
+Quick settings
+Quick settings button
+Quit
+Ready to paste; each one is saved in your Screenshots folder too
+Recent
+Remove
+Remove PixelPerch
+Remove PixelPerch from this PC?
+Removing. Windows may ask for your permission…
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.
+Restart
+Right
+Rose
+Same as Windows
+Saved as {}
+Screen
+Screen {}
+Screens
+Screenshot
+Screenshot key
+Screenshot taken
+Scroll over the dock to turn the volume
+Search
+Search on the dock
+Second screen only
+Secured
+Separator before Show desktop
+Settings
+Settings and clipboard history live here
+Settings error
+Shape
+Show Windows taskbar
+Show Windows' taskbar
+Show desktop
+Show hidden icons
+Show it
+Show notch
+Show tray icon
+Shown when you have more than one; a click switches
+Shows when it's muted or in use; a click opens its settings
+Shrink to a thin line so it never covers tabs
+Side
+Size
+Solid when closed
+Some files are still in use: {}
+Sound
+Sound on the dock
+Sound output
+Space between an island dock and the screen edge
+Speakers
+Start
+Start button
+Start on the dock
+Start with Windows
+Startup, updates and where the island shows
+Sticky keys
+Sticky keys aren't available
+Stopped; the rest wasn't converted
+Sunset
+Support PixelPerch
+Tabs
+Task Manager
+Taskbar
+Tasks
+Text
+That PDF can't be read
+That device can only be connected from Windows' Bluetooth settings
+That didn't work
+That file can't be read
+That file has a password
+That file has no name
+That folder can't be written to
+That kind of file can't be converted
+That picture couldn't be written
+The Windows logo in your accent colour, or in Windows' blue
+The dock sits in the middle of this edge
+The last ones show here
+The notch already shows the time when nothing is playing
+The shelf is full
+The update couldn't be put in place. Nothing has changed.
+The update is being fetched again
+The window couldn't be opened.
+Their copies stay out of the history
+Theme
+Theme, shape and size of the island
+Themes without an accent of their own use it, and follow when it changes
+Then go to another folder or app and drag them out again
+There is no room for the pictures
+There is no room to work in
+There is no update
+Thin line
+Thin line thickness
+This file can't be made into that format
+This file can't be read: {}
+This file couldn't be converted
+This file isn't whole ({} names)
+This is PixelPerch {}
+This is the newest
+This needs Microsoft Office or LibreOffice
+To drag out again anywhere
+To {}  ·  {}%
+Tools
+Top
+Tray icons
+Troubleshoot
+Try another word, or another tab
+Turn auto-hide off
+Turn auto-hide on
+Turn on location for desktop apps to see networks
+Turn on the color filter shortcut in Settings once
+Unpin from taskbar
+Untitled window
+Update
+Update ready
+Updated
+Updates
+Updates come from the Microsoft Store
+Use PixelPerch's taskbar
+Version {}
+Violet
+Voice access
+Volume
+Volume per app
+Volume with the wheel
+Volume, Wi-Fi and more in one click
+Wait for this one first
+Wallpaper
+What drops down from the island
+What the closed island shows
+What you copy, kept for later
+When a network connects or disconnects
+When closed
+Where PixelPerch goes
+Where things are kept, and the version
+Which monitor shows the island
+Which tabs the open island has, and their keys
+Wi-Fi
+Wi-Fi is off
+Wi-Fi or cable; a click shows how fast it is
+Windows
+Windows accent colour
+Windows behind don't show through
+Windows blue
+Windows can't read that picture
+Windows couldn't join {}
+Windows couldn't list Wi-Fi networks
+Windows couldn't switch the display mode
+Windows didn't allow it just now
+Windows didn't change the mobile hotspot
+Windows didn't take the certificate
+Windows didn't turn {} on
+Windows go under the dock
+Windows has no support for this file's format
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.
+Windows kept {} on
+Windows refused the change
+Windows refused the change ({})
+Windows' folder wasn't found
+Windows' picture support is missing
+Wired
+With Auto-hide off: maximised windows fill the screen
+With Auto-hide on
+With more than one screen
+Without it, right-click the island for Settings and Quit
+Working on it…
+now
+there is no app to update
+{} PDFs
+{} documents
+{} files saved
+{} is out of range
+{} is ready
+{} is taken by another app. Pick other keys in Settings, Tabs.
+{} on the shelf
+{} pictures
+{} presentations
+{} sound files
+{} spreadsheets
+{} videos
+{} — {} windows
+{}: open the island and click Update
+{}d
+{}h
+{}m

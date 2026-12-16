@@ -1,0 +1,452 @@
+# PixelPerch translations: हिन्दी (Hindi) (hi)
+#
+# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# Keep every {} : a number or a name goes there. You may move it within the sentence,
+# or write {0}, {1}... to put the values in another order.
+# Lines starting with # are comments. Text with no line here shows in English.
+# Don't translate PixelPerch, Windows, or names of other products.
++{} more	+{} और
+Accent colour	एक्सेंट रंग
+Accessibility	पहुँच-योग्यता
+Airplane mode	हवाई जहाज़ मोड
+All	सभी
+All apps	सभी ऐप्स
+Always	हमेशा
+Animation speed	एनिमेशन गति
+Appearance	रूप
+Apps on each screen	हर स्क्रीन पर ऐप्स
+Area	क्षेत्र
+Auto-hide	स्वतः छिपाएँ
+Battery opens	बैटरी क्लिक पर खुले
+Behaviour	व्यवहार
+Black	काला
+Bluetooth	Bluetooth
+Bluetooth devices	Bluetooth डिवाइस
+Bluetooth is off	Bluetooth बंद है
+Bottom	नीचे
+Brightness	चमक
+Built-in screen	बिल्ट-इन स्क्रीन
+Screen {}	स्क्रीन {}
+Brightness can't be changed on this screen	इस स्क्रीन पर चमक नहीं बदली जा सकती
+Calm	शांत
+Cancel	रद्द करें
+Caps Lock	Caps Lock
+Cast	कास्ट करें
+Change	बदलें
+Check for updates	अपडेट की जाँच करें
+Choose files	फ़ाइलें चुनें
+Clear	साफ़ करें
+Clear unpinned?	अनपिन किए गए साफ़ करें?
+Clicking an item also pastes it where you were typing	आइटम पर क्लिक करने से वह वहीं पेस्ट भी हो जाता है जहाँ आप टाइप कर रहे थे
+Clipboard	क्लिपबोर्ड
+Clipboard history	क्लिपबोर्ड इतिहास
+Clipboard history, screenshots and wallpapers	क्लिपबोर्ड इतिहास, स्क्रीनशॉट और वॉलपेपर
+Clock	घड़ी
+Clock on the dock	डॉक पर घड़ी
+Close	बंद करें
+Close after leaving	हटने के बाद बंद करें
+Close all windows	सभी विंडो बंद करें
+Close window	विंडो बंद करें
+Closed corners	बंद होने पर कोने
+Closed height	बंद होने पर ऊँचाई
+Closed width	बंद होने पर चौड़ाई
+Color filters	रंग फ़िल्टर
+Colours of the island	आइलैंड के रंग
+Connect	कनेक्ट करें
+Connected	कनेक्ट है
+Connected, secured	कनेक्ट है, सुरक्षित
+Convert	कन्वर्ट करें
+Convert files	फ़ाइलें कन्वर्ट करें
+Converted	कन्वर्ट हो गया
+Copied, and kept in the Tools tab	कॉपी हुआ और टूल्स टैब में रखा गया
+Copy	कॉपी करें
+Copy screenshots	स्क्रीनशॉट कॉपी करें
+Copy text, links, pictures or files and they show up here	टेक्स्ट, लिंक, चित्र या फ़ाइलें कॉपी करें, वे यहाँ दिखेंगे
+Ctrl+Print Screen	Ctrl+Print Screen
+Ctrl+Shift+S	Ctrl+Shift+S
+Data & about	डेटा और परिचय
+Data folder	डेटा फ़ोल्डर
+Delete settings and history too	सेटिंग्स और इतिहास भी हटाएँ
+Disconnect	डिस्कनेक्ट करें
+Drag all	सभी खींचें
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	किसी क्षेत्र पर खींचें या विंडो क्लिक करें  ·  Enter: पूरी स्क्रीन  ·  Esc
+Drop files here	फ़ाइलें यहाँ छोड़ें
+Drop pictures, videos or documents here	चित्र, वीडियो या दस्तावेज़ यहाँ छोड़ें
+Duplicate	डुप्लिकेट
+Dynamic Island and dock	डायनामिक आइलैंड और डॉक
+Empty pill	खाली कैप्सूल
+Energy saver	ऊर्जा बचतकर्ता
+Every screen	हर स्क्रीन
+Extend	विस्तारित करें
+File shelf	फ़ाइल शेल्फ़
+Files	फ़ाइलें
+Floating	तैरता हुआ
+Floating shape only	केवल तैरते आकार के लिए
+Folder	फ़ोल्डर
+Follow mouse	माउस के साथ
+Forest	वन
+Games and videos get the whole screen	गेम और वीडियो को पूरी स्क्रीन मिलती है
+Gap from edge	किनारे से दूरी
+Gap from top	ऊपर से दूरी
+General	सामान्य
+Get LibreOffice	LibreOffice पाएँ
+GitHub couldn't be asked	GitHub से पूछा नहीं जा सका
+Glass	ग्लास
+Graphite	ग्रेफ़ाइट
+Hang from the edge like the notch, or float above it	नॉच की तरह किनारे से लटकाएँ या उसके ऊपर तैराएँ
+Hanging	लटका हुआ
+Hanging joins the top edge like a laptop notch	लटका हुआ आकार लैपटॉप नॉच की तरह ऊपरी किनारे से जुड़ता है
+Hidden (password). Click to copy it again.	छिपा है (पासवर्ड)। फिर से कॉपी करने के लिए क्लिक करें।
+Hidden on screen and encrypted for your Windows account	स्क्रीन पर छिपा और आपके Windows खाते के लिए एन्क्रिप्ट किया हुआ
+Hide in fullscreen	फ़ुल स्क्रीन में छिपाएँ
+Hide the dock	डॉक छिपाएँ
+Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	चालू होने पर Windows का टास्कबार छिपाता है। Windows टास्कबार दिखाएँ के लिए डॉक पर राइट-क्लिक करें।
+Hold it down and drag	दबाए रखें और खींचें
+How fast the dock moves	डॉक कितनी तेज़ी से चलता है
+How large the app icons are	ऐप आइकन कितने बड़े हों
+How long the pointer rests before it opens	खुलने से पहले पॉइंटर कितनी देर रुके
+How long volume, caps lock… popups stay	वॉल्यूम, Caps Lock… पॉपअप कितनी देर दिखें
+How quickly the island opens and closes	आइलैंड कितनी जल्दी खुलता और बंद होता है
+How thick the dock is	डॉक कितना मोटा हो
+How thick the line is over maximised windows	अधिकतम विंडो पर लाइन कितनी मोटी हो
+Icon size	आइकन का आकार
+Icon zoom	आइकन ज़ूम
+Icons grow under the pointer	पॉइंटर के नीचे आइकन बड़े होते हैं
+Images	चित्र
+Install	इंस्टॉल करें
+Install and restart	इंस्टॉल करें और पुनः प्रारंभ करें
+Install update	अपडेट इंस्टॉल करें
+Installing…	इंस्टॉल हो रहा है…
+Into Word it needs Office or LibreOffice	Word में बदलने के लिए Office या LibreOffice चाहिए
+Into another format	दूसरे फ़ॉर्मेट में
+Island	आइलैंड
+It couldn't be put in that folder: {}	उस फ़ोल्डर में नहीं रखा जा सका: {}
+It couldn't be saved	स्क्रीनशॉट सहेजा नहीं जा सका
+It couldn't be started: {}	प्रारंभ नहीं किया जा सका: {}
+It is in {}	यह {} में है
+It starts with Windows, for this account only.	यह केवल इस खाते के लिए Windows के साथ शुरू होता है।
+Items to keep	रखे जाने वाले आइटम
+Its settings and history are gone too.	इसकी सेटिंग्स और इतिहास भी हटा दिए गए।
+Its settings are kept for the next time.	इसकी सेटिंग्स अगली बार के लिए रखी गई हैं।
+Keep on the shelf	शेल्फ़ पर रखें
+Keep password copies	पासवर्ड की कॉपी रखें
+Keep pill	कैप्सूल रखें
+Keep what you copy	कॉपी की गई चीज़ें रखें
+Kept in the Tools tab	टूल्स टैब में रखा गया
+Language	भाषा
+Left	बाएँ
+LibreOffice couldn't convert that file	LibreOffice वह फ़ाइल कन्वर्ट नहीं कर सका
+LibreOffice isn't there any more	LibreOffice अब मौजूद नहीं है
+LibreOffice took too long	LibreOffice ने बहुत समय लिया
+Light	हल्का
+Links	लिंक
+Live captions	लाइव कैप्शन
+Loading controls…	नियंत्रण लोड हो रहे हैं…
+Look for updates	अपडेट देखें
+Looking…	खोजा जा रहा है…
+Looking… Windows may ask for your location first	खोजा जा रहा है… Windows पहले आपका स्थान पूछ सकता है
+Lower shows more of what is behind the island and the dock	कम करने पर आइलैंड और डॉक के पीछे का ज़्यादा दिखता है
+Magnifier	आवर्धक
+Main screen	मुख्य स्क्रीन
+Make it…	इसे बनाएँ…
+Make them… (one PDF for all)	इन्हें बनाएँ… (सभी का एक PDF)
+Microphone	माइक्रोफ़ोन
+Microphone in use	माइक्रोफ़ोन उपयोग में है
+Microphone is muted	माइक्रोफ़ोन म्यूट है
+Microphone mute	माइक्रोफ़ोन म्यूट
+Microphone on the dock	डॉक पर माइक्रोफ़ोन
+Mobile hotspot	मोबाइल हॉटस्पॉट
+Mobile hotspot isn't available on this connection	इस कनेक्शन पर मोबाइल हॉटस्पॉट उपलब्ध नहीं है
+Mono audio	मोनो ऑडियो
+More Bluetooth settings	अधिक Bluetooth सेटिंग्स
+More Wi-Fi settings	अधिक Wi-Fi सेटिंग्स
+More accessibility settings	अधिक पहुँच-योग्यता सेटिंग्स
+More apps	अधिक ऐप्स
+More display settings	अधिक डिस्प्ले सेटिंग्स
+More files	अधिक फ़ाइलें
+Move	ले जाएँ
+Muted	म्यूट
+Narrator	कथावाचक
+Nearby sharing	आस-पास साझाकरण
+Needs Office or LibreOffice (free)	Office या LibreOffice (निःशुल्क) चाहिए
+Needs a password: opening Windows' Wi-Fi list	पासवर्ड चाहिए: Windows की Wi-Fi सूची खोली जा रही है
+Next to the original, which is unchanged	मूल फ़ाइल के बगल में, जो अपरिवर्तित रहती है
+Night light	रात्रि प्रकाश
+Night light can't be changed on this Windows build	इस Windows बिल्ड पर रात्रि प्रकाश नहीं बदला जा सकता
+No Wi-Fi adapter	कोई Wi-Fi एडैप्टर नहीं
+No matches	कोई मिलान नहीं
+No networks found	कोई नेटवर्क नहीं मिला
+No output device	कोई आउटपुट डिवाइस नहीं
+No paired devices	कोई युग्मित डिवाइस नहीं
+No screenshot	स्क्रीनशॉट नहीं लिया जा सका
+No sound device	कोई ध्वनि डिवाइस नहीं
+No wireless displays found	कोई वायरलेस डिस्प्ले नहीं मिला
+Normal	सामान्य
+Not adjustable on this screen	इस स्क्रीन पर समायोजित नहीं किया जा सकता
+Not all converted	सभी कन्वर्ट नहीं हुए
+Not available	उपलब्ध नहीं
+Not converted	कन्वर्ट नहीं हुआ
+Not converted: {}	कन्वर्ट नहीं हुआ: {}
+Not converted: {} and {} more	कन्वर्ट नहीं हुए: {} और {} अन्य
+Not supported on this Windows build	इस Windows बिल्ड पर समर्थित नहीं
+Not there now	अब यहाँ नहीं है
+Notch	नॉच
+Nothing came out of that file	रूपांतरण से कोई फ़ाइल नहीं बनी
+Nothing copied yet	अभी तक कुछ कॉपी नहीं किया गया
+Ocean	समुद्र
+Of the words in the island, the dock and Settings	आइलैंड, डॉक और सेटिंग्स में दिखने वाले शब्दों की
+Off	बंद
+Office couldn't be started	Office प्रारंभ नहीं हो सका
+Office couldn't convert that file	Office वह फ़ाइल कन्वर्ट नहीं कर सका
+Office took too long	Office ने बहुत समय लिया
+On	चालू
+On GitHub, every 10 minutes; they are installed when you say so	GitHub पर, हर 10 मिनट में; आपके कहने पर इंस्टॉल होते हैं
+One moment	एक क्षण
+Only that screen's	केवल उस स्क्रीन के
+Opacity	अपारदर्शिता
+Open	खोलें
+Open PixelPerch when you sign in	साइन इन करने पर PixelPerch खोलें
+Open after hovering	होवर करने के बाद खोलें
+Open config file	कॉन्फ़िग फ़ाइल खोलें
+Open corners	खुलने पर कोने
+Open data folder	डेटा फ़ोल्डर खोलें
+Open height	खुलने पर ऊँचाई
+Open width	खुलने पर चौड़ाई
+Opens Windows' search	Windows खोज खोलता है
+Over maximised windows	अधिकतम विंडो पर
+PC screen only	केवल PC स्क्रीन
+Paired	युग्मित
+Paste on click	क्लिक पर पेस्ट करें
+Pause notch	नॉच रोकें
+Paused	रुका हुआ
+Pick an area or a window, from any app	किसी भी ऐप से क्षेत्र या विंडो चुनें
+Pin to taskbar	टास्कबार पर पिन करें
+Pinned items are always kept	पिन किए गए आइटम हमेशा रखे जाते हैं
+PixelPerch Settings	PixelPerch सेटिंग्स
+PixelPerch Setup	PixelPerch सेटअप
+PixelPerch is removed	PixelPerch हटा दिया गया
+PixelPerch is running	PixelPerch चल रहा है
+PixelPerch is still in use: {}	PixelPerch अभी भी उपयोग में है: {}
+PixelPerch is still running and couldn't be closed: {}	PixelPerch अभी भी चल रहा है और बंद नहीं हो सका: {}
+PixelPerch isn't in that folder any more	PixelPerch अब उस फ़ोल्डर में नहीं है
+PixelPerch needs Windows 11.	PixelPerch के लिए Windows 11 चाहिए।
+PixelPerch's controls on the island, or Windows' quick settings	आइलैंड पर PixelPerch के नियंत्रण या Windows की त्वरित सेटिंग्स
+PixelPerch's own dock	PixelPerch का अपना डॉक
+Popup time	पॉपअप समय
+Popups	पॉपअप
+Project	प्रोजेक्ट
+Project page	प्रोजेक्ट पेज
+Push the pointer against the edge to bring the dock back	डॉक वापस लाने के लिए पॉइंटर को किनारे पर ले जाएँ
+Quick	तेज़
+Quick Controls	त्वरित नियंत्रण
+Quit	बाहर निकलें
+Recent	हाल के
+Remove	हटाएँ
+Remove PixelPerch	PixelPerch हटाएँ
+Remove PixelPerch from this PC?	इस PC से PixelPerch हटाएँ?
+Removing. Windows may ask for your permission…	हटाया जा रहा है। Windows आपकी अनुमति माँग सकता है…
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	इसे खोलने के लिए स्क्रीन के ऊपर आइलैंड पर पॉइंटर रखें। यह Windows के साथ शुरू होता है; यह और बाकी सब इसकी सेटिंग्स में है।
+Restart	पुनः प्रारंभ करें
+Right	दाएँ
+Rose	गुलाबी
+Same as Windows	Windows के समान
+Saved as {}	{} के रूप में सहेजा गया
+Screen	स्क्रीन
+Screens	स्क्रीन
+Screenshot	स्क्रीनशॉट
+Screenshot key	स्क्रीनशॉट कुंजी
+Screenshot taken	स्क्रीनशॉट लिया गया
+Search	खोज
+Search on the dock	डॉक पर खोज
+Second screen only	केवल दूसरी स्क्रीन
+Secured	सुरक्षित
+Settings	सेटिंग्स
+Settings and clipboard history live here	सेटिंग्स और क्लिपबोर्ड इतिहास यहाँ रहते हैं
+Settings error	सेटिंग्स त्रुटि
+Shape	आकृति
+Show Windows taskbar	Windows टास्कबार दिखाएँ
+Show Windows' taskbar	Windows का टास्कबार दिखाएँ
+Show desktop	डेस्कटॉप दिखाएँ
+Show hidden icons	छिपे हुए आइकन दिखाएँ
+Show it	फ़ोल्डर में दिखाएँ
+Show notch	नॉच दिखाएँ
+Show tray icon	ट्रे आइकन दिखाएँ
+Shows when it's muted or in use; a click opens its settings	माइक्रोफ़ोन म्यूट या इस्तेमाल में होने पर दिखता है। इसकी सेटिंग्स खोलने के लिए क्लिक करें
+Shrink to a thin line so it never covers tabs	पतली लाइन में सिमट जाए ताकि टैब कभी न ढकें
+Side	किनारा
+Size	आकार
+Solid when closed	बंद होने पर ठोस
+Some files are still in use: {}	कुछ फ़ाइलें अभी भी उपयोग में हैं: {}
+Sound	ध्वनि
+Sound output	ध्वनि आउटपुट
+Space between an island dock and the screen edge	आइलैंड डॉक और स्क्रीन के किनारे के बीच की दूरी
+Speakers	स्पीकर
+Start	प्रारंभ
+Start with Windows	Windows के साथ प्रारंभ करें
+Startup, updates and where the island shows	स्टार्टअप, अपडेट और आइलैंड कहाँ दिखे
+Sticky keys	स्टिकी कुंजियाँ
+Sticky keys aren't available	स्टिकी कुंजियाँ उपलब्ध नहीं हैं
+Stopped; the rest wasn't converted	रोका गया; बाकी कन्वर्ट नहीं हुए
+Sunset	सूर्यास्त
+Tabs	टैब
+Task Manager	कार्य प्रबंधक
+Taskbar	टास्कबार
+Tasks	कार्य
+Text	टेक्स्ट
+That PDF can't be read	वह PDF पढ़ा नहीं जा सकता
+That device can only be connected from Windows' Bluetooth settings	वह डिवाइस केवल Windows की Bluetooth सेटिंग्स से कनेक्ट हो सकता है
+That didn't work	वह काम नहीं किया
+That file can't be read	वह फ़ाइल पढ़ी नहीं जा सकती
+That file has a password	उस फ़ाइल पर पासवर्ड है
+That file has no name	उस फ़ाइल का कोई नाम नहीं है
+That folder can't be written to	उस फ़ोल्डर में लिखा नहीं जा सकता
+That kind of file can't be converted	इस प्रकार की फ़ाइल कन्वर्ट नहीं की जा सकती
+That picture couldn't be written	वह चित्र लिखा नहीं जा सका
+The dock sits in the middle of this edge	डॉक इस किनारे के बीच में रहता है
+The last ones show here	हाल के स्क्रीनशॉट यहाँ दिखेंगे
+The notch already shows the time when nothing is playing	कुछ न चलने पर नॉच पहले से समय दिखाता है
+The shelf is full	शेल्फ़ भर गया है
+The update couldn't be put in place. Nothing has changed.	अपडेट लागू नहीं किया जा सका। कुछ नहीं बदला।
+The update is being fetched again	अपडेट फिर से लाया जा रहा है
+The window couldn't be opened.	विंडो खोली नहीं जा सकी।
+Theme	थीम
+Theme, shape and size of the island	आइलैंड की थीम, आकृति और आकार
+Themes without an accent of their own use it, and follow when it changes	जिन थीम का अपना एक्सेंट नहीं है, वे इसे इस्तेमाल करती हैं और बदलने पर इसके साथ बदलती हैं
+Then go to another folder or app and drag them out again	फिर किसी दूसरे फ़ोल्डर या ऐप में जाकर उन्हें फिर से बाहर खींचें
+There is no room for the pictures	चित्रों के लिए जगह नहीं है
+There is no room to work in	अस्थायी फ़ोल्डर नहीं बनाया जा सका
+There is no update	कोई अपडेट नहीं है
+Thin line	पतली लाइन
+Thin line thickness	पतली लाइन की मोटाई
+This file can't be made into that format	यह फ़ाइल उस फ़ॉर्मेट में नहीं बदली जा सकती
+This file can't be read: {}	यह फ़ाइल पढ़ी नहीं जा सकती: {}
+This file couldn't be converted	यह फ़ाइल कन्वर्ट नहीं हो सकी
+This file isn't whole ({} names)	यह फ़ाइल पूरी नहीं है ({} नाम)
+This is PixelPerch {}	यह PixelPerch {} है
+This is the newest	यह नवीनतम है
+This needs Microsoft Office or LibreOffice	इसके लिए Microsoft Office या LibreOffice चाहिए
+To drag out again anywhere	कहीं भी फिर से बाहर खींचने के लिए
+To {}  ·  {}%	{} में  ·  {}%
+Tools	टूल्स
+Top	ऊपर
+Troubleshoot	समस्या निवारण
+Try another word, or another tab	कोई दूसरा शब्द या दूसरा टैब आज़माएँ
+Turn auto-hide off	स्वतः छिपाना बंद करें
+Turn auto-hide on	स्वतः छिपाना चालू करें
+Turn on location for desktop apps to see networks	नेटवर्क देखने के लिए डेस्कटॉप ऐप्स के लिए स्थान चालू करें
+Turn on the color filter shortcut in Settings once	सेटिंग्स में एक बार रंग फ़िल्टर शॉर्टकट चालू करें
+Unpin from taskbar	टास्कबार से अनपिन करें
+Untitled window	बिना शीर्षक की विंडो
+Update	अपडेट
+Update ready	अपडेट तैयार है
+Updated	अपडेट हो गया
+Updates	अपडेट
+Updates come from the Microsoft Store	अपडेट Microsoft Store से आते हैं
+Use PixelPerch's taskbar	PixelPerch का टास्कबार उपयोग करें
+Version {}	संस्करण {}
+Violet	बैंगनी
+Voice access	वॉइस एक्सेस
+Volume	वॉल्यूम
+Wait for this one first	पहले इसके पूरा होने की प्रतीक्षा करें
+Wallpaper	वॉलपेपर
+What drops down from the island	आइलैंड से क्या नीचे आता है
+What the closed island shows	बंद आइलैंड क्या दिखाता है
+What you copy, kept for later	आप जो कॉपी करते हैं, वह बाद के लिए रखा जाता है
+When closed	बंद होने पर
+Where PixelPerch goes	PixelPerch कहाँ इंस्टॉल हो
+Where things are kept, and the version	चीज़ें कहाँ रखी हैं, और संस्करण
+Which monitor shows the island	आइलैंड किस मॉनिटर पर दिखे
+Which tabs the open island has, and their keys	खुले आइलैंड में कौन-से टैब हों, और उनकी कुंजियाँ
+Wi-Fi	Wi-Fi
+Wi-Fi is off	Wi-Fi बंद है
+Windows	Windows
+Windows accent colour	Windows का एक्सेंट रंग
+Windows behind don't show through	पीछे की विंडो नहीं दिखतीं
+Windows can't read that picture	Windows वह चित्र नहीं पढ़ सकता
+Windows couldn't join {}	Windows {} से कनेक्ट नहीं हो सका
+Windows couldn't list Wi-Fi networks	Windows Wi-Fi नेटवर्क की सूची नहीं बना सका
+Windows couldn't switch the display mode	Windows डिस्प्ले मोड नहीं बदल सका
+Windows didn't allow it just now	Windows ने अभी इसकी अनुमति नहीं दी
+Windows didn't change the mobile hotspot	Windows ने मोबाइल हॉटस्पॉट नहीं बदला
+Windows didn't take the certificate	Windows ने प्रमाणपत्र स्वीकार नहीं किया
+Windows didn't turn {} on	Windows ने {} चालू नहीं किया
+Windows has no support for this file's format	Windows इस फ़ाइल के फ़ॉर्मेट का समर्थन नहीं करता
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	Windows को आपके Bluetooth डिवाइस नहीं मिले। अगर उसका अपना Bluetooth पेज भी खोजता रहता है, तो Windows समस्या का पता लगा सकता है।
+Windows kept {} on	Windows ने {} चालू रखा
+Windows refused the change	Windows ने बदलाव अस्वीकार किया
+Windows refused the change ({})	Windows ने बदलाव अस्वीकार किया ({})
+Windows' folder wasn't found	Windows का फ़ोल्डर नहीं मिला
+Windows' picture support is missing	Windows में चित्र समर्थन नहीं है
+With Auto-hide on	स्वतः छिपाएँ चालू होने पर
+With more than one screen	एक से अधिक स्क्रीन होने पर
+Working on it…	काम चल रहा है…
+now	अभी
+there is no app to update	अपडेट करने के लिए कोई ऐप नहीं
+{} PDFs	{} PDF
+{} documents	{} दस्तावेज़
+{} files saved	{} फ़ाइलें सहेजी गईं
+{} is out of range	{} रेंज से बाहर है
+{} is ready	{} तैयार है
+{} is taken by another app. Pick other keys in Settings, Tabs.	{} किसी दूसरे ऐप द्वारा उपयोग में है। सेटिंग्स, टैब में दूसरी कुंजियाँ चुनें।
+{} on the shelf	शेल्फ़ पर {}
+{} pictures	{} चित्र
+{} presentations	{} प्रस्तुतियाँ
+{} sound files	{} ध्वनि फ़ाइलें
+{} spreadsheets	{} स्प्रेडशीट
+{} videos	{} वीडियो
+{} — {} windows	{} — {} विंडो
+{}: open the island and click Update	{}: आइलैंड खोलें और अपडेट पर क्लिक करें
+{}d	{}दि
+{}h	{}घं
+{}m	{}मि
+Open network	खुला नेटवर्क
+Windows go under the dock	विंडो डॉक के नीचे तक जाएँ
+With Auto-hide off: maximised windows fill the screen	स्वतः छिपाएँ बंद होने पर: अधिकतम विंडो पूरी स्क्रीन भरती हैं
+Separator before Show desktop	“डेस्कटॉप दिखाएँ” से पहले विभाजक
+Volume with the wheel	व्हील से वॉल्यूम
+Scroll over the dock to turn the volume	वॉल्यूम बदलने के लिए डॉक पर स्क्रॉल करें
+End task	कार्य समाप्त करें
+Keyboard language	कीबोर्ड भाषा
+Shown when you have more than one; a click switches	एक से ज़्यादा कीबोर्ड भाषाएँ होने पर दिखता है। भाषा बदलने के लिए क्लिक करें
+Start button	स्टार्ट बटन
+The Windows logo in your accent colour, or in Windows' blue	Windows लोगो आपके एक्सेंट रंग में या Windows के नीले रंग में
+Windows blue	Windows नीला
+Keep room for the island	आइलैंड के लिए जगह छोड़ें
+Maximised and snapped windows stop below it	बड़ी और स्नैप की गई विंडो उसके नीचे रुकती हैं
+Volume per app	हर ऐप का वॉल्यूम
+No app is playing sound	कोई ऐप आवाज़ नहीं चला रहा
+Length	लंबाई
+Fitted to its apps, or along the whole edge like Windows' taskbar	ऐप्स जितना, या Windows टास्कबार की तरह पूरे किनारे पर
+Fit	फ़िट
+Full width	पूरी चौड़ाई
+Full over maximised windows	बड़ी विंडो पर पूरी चौड़ाई
+Network on the dock	डॉक पर नेटवर्क
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi या केबल कनेक्शन की गति देखने के लिए क्लिक करें
+Network speed always shown	नेटवर्क स्पीड हमेशा दिखाएँ
+Down and up beside the icon, every second	आइकन के पास डाउनलोड और अपलोड, हर सेकंड
+Sound on the dock	डॉक पर ध्वनि
+Its level; a click opens the volume, the wheel over it turns it	आवाज़ का स्तर दिखाता है; क्लिक से वॉल्यूम खुलता है, ऊपर व्हील घुमाने से बदलता है
+Quick settings	त्वरित सेटिंग्स
+Wired	केबल
+Not connected	कनेक्ट नहीं है
+Mono	मोनो
+Quick settings button	त्वरित सेटिंग्स बटन
+Never	कभी नहीं
+Volume, Wi-Fi and more in one click	वॉल्यूम, Wi-Fi और बहुत कुछ एक क्लिक में
+Desktop PCs only	सिर्फ़ डेस्कटॉप PC
+Apps not kept	बाहर रखे गए ऐप
+Their copies stay out of the history	इन ऐप से कॉपी की गई सामग्री इतिहास में नहीं दिखेगी।
+None. Use the button on a clipboard item to skip its app.	कोई नहीं। किसी ऐप को बाहर रखने के लिए उससे कॉपी किए गए आइटम के बटन पर क्लिक करें।
+Ready to paste; each one is saved in your Screenshots folder too	पेस्ट के लिए तैयार; हर एक आपके Screenshots फ़ोल्डर में भी सहेजा जाता है
+Without it, right-click the island for Settings and Quit	इसके बिना, सेटिंग्स और बंद करने के लिए आइलैंड पर राइट-क्लिक करें
+Support PixelPerch	PixelPerch का समर्थन करें
+Start on the dock	डॉक पर Start
+Off: the Windows key still opens Start	बंद: Windows कुंजी से Start अब भी खुलता है
+Disconnected	डिस्कनेक्ट हुआ
+When a network connects or disconnects	जब कोई नेटवर्क कनेक्ट या डिस्कनेक्ट हो
+Bluetooth devices disconnecting	ब्लूटूथ डिवाइस डिस्कनेक्ट होने पर
+Frequent	बार-बार
+Pinned	पिन किए गए
+Tray icons	ट्रे आइकन
+Hidden	छिपा हुआ
+Liquid glass	लिक्विड ग्लास

@@ -1,0 +1,452 @@
+# PixelPerch translations: Português (Brasil) (pt-BR)
+#
+# One entry per line: the English text, exactly as in keys.txt, then ONE TAB, then the translation.
+# Keep every {} : a number or a name goes there. You may move it within the sentence,
+# or write {0}, {1}... to put the values in another order.
+# Lines starting with # are comments. Text with no line here shows in English.
+# Don't translate PixelPerch, Windows, or names of other products.
++{} more	+{} mais
+Accent colour	Cor de destaque
+Accessibility	Acessibilidade
+Airplane mode	Modo avião
+All	Tudo
+All apps	Todos os aplicativos
+Always	Sempre
+Animation speed	Velocidade da animação
+Appearance	Aparência
+Apps on each screen	Aplicativos em cada tela
+Area	Área
+Auto-hide	Ocultar automaticamente
+Battery opens	A bateria abre
+Behaviour	Comportamento
+Black	Preto
+Bluetooth	Bluetooth
+Bluetooth devices	Dispositivos Bluetooth
+Bluetooth is off	O Bluetooth está desativado
+Bottom	Inferior
+Brightness	Brilho
+Built-in screen	Tela integrada
+Screen {}	Tela {}
+Brightness can't be changed on this screen	Não é possível mudar o brilho desta tela
+Calm	Calma
+Cancel	Cancelar
+Caps Lock	Caps Lock
+Cast	Transmitir
+Change	Alterar
+Check for updates	Verificar atualizações
+Choose files	Escolher arquivos
+Clear	Limpar
+Clear unpinned?	Limpar não fixados?
+Clicking an item also pastes it where you were typing	Clicar em um item também o cola onde você estava digitando
+Clipboard	Área de transferência
+Clipboard history	Histórico da área de transferência
+Clipboard history, screenshots and wallpapers	Histórico da área de transferência, capturas de tela e papéis de parede
+Clock	Relógio
+Clock on the dock	Relógio no dock
+Close	Fechar
+Close after leaving	Fechar ao sair
+Close all windows	Fechar todas as janelas
+Close window	Fechar janela
+Closed corners	Cantos (fechada)
+Closed height	Altura (fechada)
+Closed width	Largura (fechada)
+Color filters	Filtros de cor
+Colours of the island	Cores da ilha
+Connect	Conectar
+Connected	Conectado
+Connected, secured	Conectado, protegida
+Convert	Converter
+Convert files	Converter arquivos
+Converted	Convertido
+Copied, and kept in the Tools tab	Copiado e guardado na guia Ferramentas
+Copy	Copiar
+Copy screenshots	Copiar capturas de tela
+Copy text, links, pictures or files and they show up here	Copie textos, links, imagens ou arquivos e eles aparecem aqui
+Ctrl+Print Screen	Ctrl+Print Screen
+Ctrl+Shift+S	Ctrl+Shift+S
+Data & about	Dados e sobre
+Data folder	Pasta de dados
+Delete settings and history too	Excluir também configurações e histórico
+Disconnect	Desconectar
+Drag all	Arrastar tudo
+Drag over an area, or click a window  ·  Enter takes everything  ·  Esc	Arraste sobre uma área ou clique em uma janela  ·  Enter captura tudo  ·  Esc
+Drop files here	Solte arquivos aqui
+Drop pictures, videos or documents here	Solte imagens, vídeos ou documentos aqui
+Duplicate	Duplicar
+Dynamic Island and dock	Dynamic Island e dock
+Empty pill	Pílula vazia
+Energy saver	Economia de energia
+Every screen	Todas as telas
+Extend	Estender
+File shelf	Prateleira de arquivos
+Files	Arquivos
+Floating	Flutuante
+Floating shape only	Só na forma flutuante
+Folder	Pasta
+Follow mouse	Seguir o mouse
+Forest	Floresta
+Games and videos get the whole screen	Jogos e vídeos ficam com a tela inteira
+Gap from edge	Margem da borda
+Gap from top	Margem superior
+General	Geral
+Get LibreOffice	Obter o LibreOffice
+GitHub couldn't be asked	Não foi possível consultar o GitHub
+Glass	Vidro
+Graphite	Grafite
+Hang from the edge like the notch, or float above it	Preso à borda como o notch, ou flutuando acima dela
+Hanging	Suspensa
+Hanging joins the top edge like a laptop notch	Suspensa se une à borda superior como o notch de um notebook
+Hidden (password). Click to copy it again.	Oculto (senha). Clique para copiar de novo.
+Hidden on screen and encrypted for your Windows account	Ocultas na tela e criptografadas para sua conta do Windows
+Hide in fullscreen	Ocultar em tela cheia
+Hide the dock	Ocultar o dock
+Hides Windows' taskbar while on. Right-click the dock for Show Windows taskbar.	Oculta a barra de tarefas do Windows enquanto ativado. Clique com o botão direito no dock para Mostrar barra de tarefas do Windows.
+Hold it down and drag	Mantenha pressionado e arraste
+How fast the dock moves	A rapidez com que o dock se move
+How large the app icons are	O tamanho dos ícones dos aplicativos
+How long the pointer rests before it opens	Quanto tempo o ponteiro fica parado antes de abrir
+How long volume, caps lock… popups stay	Quanto tempo ficam os pop-ups de volume, caps lock…
+How quickly the island opens and closes	A rapidez com que a ilha abre e fecha
+How thick the dock is	A espessura do dock
+How thick the line is over maximised windows	A espessura da linha sobre janelas maximizadas
+Icon size	Tamanho dos ícones
+Icon zoom	Zoom dos ícones
+Icons grow under the pointer	Os ícones crescem sob o ponteiro
+Images	Imagens
+Install	Instalar
+Install and restart	Instalar e reiniciar
+Install update	Instalar atualização
+Installing…	Instalando…
+Into Word it needs Office or LibreOffice	Para Word, precisa do Office ou LibreOffice
+Into another format	Para outro formato
+Island	Ilha
+It couldn't be put in that folder: {}	Não foi possível colocar nessa pasta: {}
+It couldn't be saved	Não foi possível salvar a captura
+It couldn't be started: {}	Não foi possível iniciar: {}
+It is in {}	Está em {}
+It starts with Windows, for this account only.	Ele inicia com o Windows, só nesta conta.
+Items to keep	Itens a manter
+Its settings and history are gone too.	As configurações e o histórico também foram apagados.
+Its settings are kept for the next time.	As configurações ficam guardadas para a próxima vez.
+Keep on the shelf	Manter na prateleira
+Keep password copies	Guardar cópias de senhas
+Keep pill	Manter pílula
+Keep what you copy	Guardar o que você copia
+Kept in the Tools tab	Guardado na guia Ferramentas
+Language	Idioma
+Left	Esquerda
+LibreOffice couldn't convert that file	O LibreOffice não conseguiu converter esse arquivo
+LibreOffice isn't there any more	O LibreOffice não está mais instalado
+LibreOffice took too long	O LibreOffice demorou demais
+Light	Claro
+Links	Links
+Live captions	Legenda ao vivo
+Loading controls…	Carregando controles…
+Look for updates	Procurar atualizações
+Looking…	Procurando…
+Looking… Windows may ask for your location first	Procurando… O Windows pode pedir sua localização antes
+Lower shows more of what is behind the island and the dock	Mais baixa mostra mais do que está atrás da ilha e do dock
+Magnifier	Lupa
+Main screen	Tela principal
+Make it…	Converter em…
+Make them… (one PDF for all)	Converter em… (um PDF para todas)
+Microphone	Microfone
+Microphone in use	Microfone em uso
+Microphone is muted	O microfone está mudo
+Microphone mute	Microfone mudo
+Microphone on the dock	Microfone no dock
+Mobile hotspot	Hotspot móvel
+Mobile hotspot isn't available on this connection	O hotspot móvel não está disponível nesta conexão
+Mono audio	Áudio mono
+More Bluetooth settings	Mais configurações de Bluetooth
+More Wi-Fi settings	Mais configurações de Wi-Fi
+More accessibility settings	Mais configurações de acessibilidade
+More apps	Mais aplicativos
+More display settings	Mais configurações de tela
+More files	Mais arquivos
+Move	Mover
+Muted	Mudo
+Narrator	Narrador
+Nearby sharing	Compartilhamento por proximidade
+Needs Office or LibreOffice (free)	Precisa do Office ou LibreOffice (gratuito)
+Needs a password: opening Windows' Wi-Fi list	Requer senha: abrindo a lista de Wi-Fi do Windows
+Next to the original, which is unchanged	Ao lado do original, que não é alterado
+Night light	Luz noturna
+Night light can't be changed on this Windows build	Não é possível mudar a Luz noturna nesta versão do Windows
+No Wi-Fi adapter	Sem adaptador Wi-Fi
+No matches	Nenhum resultado
+No networks found	Nenhuma rede encontrada
+No output device	Nenhum dispositivo de saída
+No paired devices	Nenhum dispositivo emparelhado
+No screenshot	Falha na captura
+No sound device	Nenhum dispositivo de som
+No wireless displays found	Nenhuma tela sem fio encontrada
+Normal	Normal
+Not adjustable on this screen	Não ajustável nesta tela
+Not all converted	Nem tudo foi convertido
+Not available	Não disponível
+Not converted	Não convertido
+Not converted: {}	Não convertido: {}
+Not converted: {} and {} more	Não convertidos: {} e mais {}
+Not supported on this Windows build	Sem suporte nesta versão do Windows
+Not there now	Não está mais lá
+Notch	Notch
+Nothing came out of that file	A conversão não gerou nenhum arquivo
+Nothing copied yet	Nada copiado ainda
+Ocean	Oceano
+Of the words in the island, the dock and Settings	Dos textos da ilha, do dock e das Configurações
+Off	Desativado
+Office couldn't be started	Não foi possível iniciar o Office
+Office couldn't convert that file	O Office não conseguiu converter esse arquivo
+Office took too long	O Office demorou demais
+On	Ativado
+On GitHub, every 10 minutes; they are installed when you say so	No GitHub, a cada 10 minutos; são instaladas quando você quiser
+One moment	Um momento
+Only that screen's	Só os daquela tela
+Opacity	Opacidade
+Open	Abrir
+Open PixelPerch when you sign in	Abrir o PixelPerch ao entrar
+Open after hovering	Abrir ao passar o ponteiro
+Open config file	Abrir arquivo de configuração
+Open corners	Cantos (aberta)
+Open data folder	Abrir pasta de dados
+Open height	Altura (aberta)
+Open width	Largura (aberta)
+Opens Windows' search	Abre a pesquisa do Windows
+Over maximised windows	Sobre janelas maximizadas
+PC screen only	Somente tela do PC
+Paired	Emparelhado
+Paste on click	Colar ao clicar
+Pause notch	Pausar notch
+Paused	Pausado
+Pick an area or a window, from any app	Escolha uma área ou janela, em qualquer aplicativo
+Pin to taskbar	Fixar na barra de tarefas
+Pinned items are always kept	Itens fixados são sempre mantidos
+PixelPerch Settings	Configurações do PixelPerch
+PixelPerch Setup	Instalação do PixelPerch
+PixelPerch is removed	O PixelPerch foi removido
+PixelPerch is running	O PixelPerch está em execução
+PixelPerch is still in use: {}	O PixelPerch ainda está em uso: {}
+PixelPerch is still running and couldn't be closed: {}	O PixelPerch ainda está em execução e não pôde ser fechado: {}
+PixelPerch isn't in that folder any more	O PixelPerch não está mais nessa pasta
+PixelPerch needs Windows 11.	O PixelPerch requer o Windows 11.
+PixelPerch's controls on the island, or Windows' quick settings	Os controles do PixelPerch na ilha ou as configurações rápidas do Windows
+PixelPerch's own dock	O dock do próprio PixelPerch
+Popup time	Tempo dos pop-ups
+Popups	Pop-ups
+Project	Projetar
+Project page	Página do projeto
+Push the pointer against the edge to bring the dock back	Empurre o ponteiro contra a borda para trazer o dock de volta
+Quick	Rápida
+Quick Controls	Controles rápidos
+Quit	Sair
+Recent	Recentes
+Remove	Remover
+Remove PixelPerch	Remover o PixelPerch
+Remove PixelPerch from this PC?	Remover o PixelPerch deste PC?
+Removing. Windows may ask for your permission…	Removendo. O Windows pode pedir sua permissão…
+Rest the pointer on the island at the top of the screen to open it. It starts with Windows; that and everything else is in its Settings.	Pare o ponteiro sobre a ilha no topo da tela para abri-la. Ela inicia com o Windows; isso e todo o resto está nas Configurações dela.
+Restart	Reiniciar
+Right	Direita
+Rose	Rosa
+Same as Windows	Igual ao Windows
+Saved as {}	Salvo como {}
+Screen	Tela
+Screens	Telas
+Screenshot	Captura de tela
+Screenshot key	Tecla de captura
+Screenshot taken	Captura feita
+Search	Pesquisar
+Search on the dock	Pesquisa no dock
+Second screen only	Somente segunda tela
+Secured	Protegida
+Settings	Configurações
+Settings and clipboard history live here	As configurações e o histórico da área de transferência ficam aqui
+Settings error	Erro nas configurações
+Shape	Forma
+Show Windows taskbar	Mostrar barra de tarefas do Windows
+Show Windows' taskbar	Mostrar a barra de tarefas do Windows
+Show desktop	Mostrar área de trabalho
+Show hidden icons	Mostrar ícones ocultos
+Show it	Mostrar
+Show notch	Mostrar notch
+Show tray icon	Mostrar ícone da bandeja
+Shows when it's muted or in use; a click opens its settings	Aparece se o microfone estiver em uso ou sem som. Clique para abrir as configurações dele
+Shrink to a thin line so it never covers tabs	Encolher para uma linha fina e nunca cobrir abas
+Side	Lado
+Size	Tamanho
+Solid when closed	Opaca quando fechada
+Some files are still in use: {}	Alguns arquivos ainda estão em uso: {}
+Sound	Som
+Sound output	Saída de som
+Space between an island dock and the screen edge	Espaço entre um dock em ilha e a borda da tela
+Speakers	Alto-falantes
+Start	Iniciar
+Start with Windows	Iniciar com o Windows
+Startup, updates and where the island shows	Inicialização, atualizações e onde a ilha aparece
+Sticky keys	Teclas de aderência
+Sticky keys aren't available	Teclas de aderência não disponíveis
+Stopped; the rest wasn't converted	Parado; o resto não foi convertido
+Sunset	Pôr do sol
+Tabs	Guias
+Task Manager	Gerenciador de Tarefas
+Taskbar	Barra de tarefas
+Tasks	Tarefas
+Text	Texto
+That PDF can't be read	Não é possível ler esse PDF
+That device can only be connected from Windows' Bluetooth settings	Esse dispositivo só pode ser conectado pelas configurações de Bluetooth do Windows
+That didn't work	Não funcionou
+That file can't be read	Não é possível ler esse arquivo
+That file has a password	Esse arquivo tem senha
+That file has no name	Esse arquivo não tem nome
+That folder can't be written to	Não é possível gravar nessa pasta
+That kind of file can't be converted	Esse tipo de arquivo não pode ser convertido
+That picture couldn't be written	Não foi possível gravar essa imagem
+The dock sits in the middle of this edge	O dock fica no meio desta borda
+The last ones show here	Suas capturas recentes aparecem aqui
+The notch already shows the time when nothing is playing	O notch já mostra a hora quando nada está tocando
+The shelf is full	A prateleira está cheia
+The update couldn't be put in place. Nothing has changed.	Não foi possível aplicar a atualização. Nada foi alterado.
+The update is being fetched again	A atualização está sendo baixada de novo
+The window couldn't be opened.	Não foi possível abrir a janela.
+Theme	Tema
+Theme, shape and size of the island	Tema, forma e tamanho da ilha
+Themes without an accent of their own use it, and follow when it changes	Temas sem destaque próprio usam essa cor e a acompanham quando muda
+Then go to another folder or app and drag them out again	Depois vá a outra pasta ou aplicativo e arraste-os para fora
+There is no room for the pictures	Não há espaço para as imagens
+There is no room to work in	Não foi possível criar a pasta temporária
+There is no update	Não há atualização
+Thin line	Linha fina
+Thin line thickness	Espessura da linha fina
+This file can't be made into that format	Este arquivo não pode ser convertido nesse formato
+This file can't be read: {}	Não é possível ler este arquivo: {}
+This file couldn't be converted	Não foi possível converter este arquivo
+This file isn't whole ({} names)	Este arquivo está incompleto ({} nomes)
+This is PixelPerch {}	Este é o PixelPerch {}
+This is the newest	Esta é a versão mais recente
+This needs Microsoft Office or LibreOffice	Isso requer o Microsoft Office ou o LibreOffice
+To drag out again anywhere	Para arrastar de novo para qualquer lugar
+To {}  ·  {}%	Para {}  ·  {}%
+Tools	Ferramentas
+Top	Superior
+Troubleshoot	Solução de problemas
+Try another word, or another tab	Tente outra palavra ou outra guia
+Turn auto-hide off	Desativar ocultar automaticamente
+Turn auto-hide on	Ativar ocultar automaticamente
+Turn on location for desktop apps to see networks	Ative a localização para aplicativos da área de trabalho para ver redes
+Turn on the color filter shortcut in Settings once	Ative o atalho do filtro de cor nas Configurações uma vez
+Unpin from taskbar	Desafixar da barra de tarefas
+Untitled window	Janela sem título
+Update	Atualizar
+Update ready	Atualização pronta
+Updated	Atualizado
+Updates	Atualizações
+Updates come from the Microsoft Store	As atualizações vêm da Microsoft Store
+Use PixelPerch's taskbar	Usar a barra de tarefas do PixelPerch
+Version {}	Versão {}
+Violet	Violeta
+Voice access	Acesso por voz
+Volume	Volume
+Wait for this one first	Aguarde este terminar
+Wallpaper	Papel de parede
+What drops down from the island	O que desce da ilha
+What the closed island shows	O que a ilha fechada mostra
+What you copy, kept for later	O que você copia, guardado para depois
+When closed	Quando fechado
+Where PixelPerch goes	Onde o PixelPerch fica
+Where things are kept, and the version	Onde as coisas ficam guardadas e a versão
+Which monitor shows the island	Qual monitor mostra a ilha
+Which tabs the open island has, and their keys	Quais guias a ilha aberta tem e suas teclas
+Wi-Fi	Wi-Fi
+Wi-Fi is off	O Wi-Fi está desativado
+Windows	Windows
+Windows accent colour	Cor de destaque do Windows
+Windows behind don't show through	As janelas atrás não aparecem por transparência
+Windows can't read that picture	O Windows não consegue ler essa imagem
+Windows couldn't join {}	O Windows não conseguiu se conectar a {}
+Windows couldn't list Wi-Fi networks	O Windows não conseguiu listar as redes Wi-Fi
+Windows couldn't switch the display mode	O Windows não conseguiu trocar o modo de exibição
+Windows didn't allow it just now	O Windows não permitiu agora
+Windows didn't change the mobile hotspot	O Windows não alterou o hotspot móvel
+Windows didn't take the certificate	O Windows não aceitou o certificado
+Windows didn't turn {} on	O Windows não ativou {}
+Windows has no support for this file's format	O Windows não dá suporte ao formato deste arquivo
+Windows hasn't found your Bluetooth devices. If its own Bluetooth page keeps searching too, Windows can look for the problem.	O Windows não encontrou seus dispositivos Bluetooth. Se a própria página de Bluetooth dele também continuar procurando, o Windows pode procurar o problema.
+Windows kept {} on	O Windows manteve {} ativado
+Windows refused the change	O Windows recusou a alteração
+Windows refused the change ({})	O Windows recusou a alteração ({})
+Windows' folder wasn't found	A pasta do Windows não foi encontrada
+Windows' picture support is missing	O suporte a imagens do Windows está ausente
+With Auto-hide on	Com Ocultar automaticamente ativado
+With more than one screen	Com mais de uma tela
+Working on it…	Trabalhando nisso…
+now	agora
+there is no app to update	não há aplicativo para atualizar
+{} PDFs	{} PDFs
+{} documents	{} documentos
+{} files saved	{} arquivos salvos
+{} is out of range	{} está fora de alcance
+{} is ready	{} está pronto
+{} is taken by another app. Pick other keys in Settings, Tabs.	{} está em uso por outro aplicativo. Escolha outras teclas em Configurações, Guias.
+{} on the shelf	{} na prateleira
+{} pictures	{} imagens
+{} presentations	{} apresentações
+{} sound files	{} arquivos de som
+{} spreadsheets	{} planilhas
+{} videos	{} vídeos
+{} — {} windows	{} — {} janelas
+{}: open the island and click Update	{}: abra a ilha e clique em Atualizar
+{}d	{}d
+{}h	{}h
+{}m	{}min
+Open network	Rede aberta
+Windows go under the dock	Janelas passam sob o dock
+With Auto-hide off: maximised windows fill the screen	Com Ocultar automaticamente desativado: janelas maximizadas ocupam a tela inteira
+Separator before Show desktop	Separador antes de “Mostrar área de trabalho”
+Volume with the wheel	Volume com a roda do mouse
+Scroll over the dock to turn the volume	Role sobre o dock para mudar o volume
+End task	Finalizar tarefa
+Keyboard language	Idioma do teclado
+Shown when you have more than one; a click switches	Aparece se houver vários idiomas do teclado. Clique para mudar de idioma
+Start button	Botão Iniciar
+The Windows logo in your accent colour, or in Windows' blue	O logotipo do Windows na sua cor de destaque ou no azul do Windows
+Windows blue	Azul do Windows
+Keep room for the island	Reservar espaço para a ilha
+Maximised and snapped windows stop below it	Janelas maximizadas e encaixadas ficam abaixo dela
+Volume per app	Volume por aplicativo
+No app is playing sound	Nenhum aplicativo está tocando som
+Length	Comprimento
+Fitted to its apps, or along the whole edge like Windows' taskbar	Ajustado aos apps ou por toda a borda, como a barra de tarefas do Windows
+Fit	Ajustar
+Full width	Largura total
+Full over maximised windows	Largura total sobre janelas maximizadas
+Network on the dock	Rede no dock
+Wi-Fi or cable; a click shows how fast it is	Wi-Fi ou cabo. Clique para ver a velocidade da rede
+Network speed always shown	Velocidade da rede sempre visível
+Down and up beside the icon, every second	Download e upload ao lado do ícone, a cada segundo
+Sound on the dock	Som no dock
+Its level; a click opens the volume, the wheel over it turns it	Mostra o volume; um clique o abre e a roda sobre ele o ajusta
+Quick settings	Configurações rápidas
+Wired	Cabo
+Not connected	Não conectado
+Mono	Cinza
+Quick settings button	Botão de configurações rápidas
+Never	Nunca
+Volume, Wi-Fi and more in one click	Volume, Wi-Fi e mais em um clique
+Desktop PCs only	Só PCs de mesa
+Apps not kept	Apps excluídos do histórico
+Their copies stay out of the history	O que você copiar desses apps não aparecerá no histórico.
+None. Use the button on a clipboard item to skip its app.	Nenhum. Para excluir um app do histórico, use o botão de um dos itens copiados dele na área de transferência.
+Ready to paste; each one is saved in your Screenshots folder too	Prontas para colar; cada uma também é salva na sua pasta Capturas de Tela
+Without it, right-click the island for Settings and Quit	Sem ele, clique com o botão direito na ilha para Configurações e Sair
+Support PixelPerch	Apoiar o PixelPerch
+Start on the dock	Iniciar no dock
+Off: the Windows key still opens Start	Desligado: a tecla Windows continua abrindo o Iniciar
+Disconnected	Desconectado
+When a network connects or disconnects	Quando uma rede se conecta ou se desconecta
+Bluetooth devices disconnecting	Dispositivos Bluetooth desconectando
+Frequent	Frequentes
+Pinned	Fixados
+Tray icons	Ícones da bandeja
+Hidden	Oculta
+Liquid glass	Vidro líquido
