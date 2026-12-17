@@ -37,6 +37,7 @@ The Dock and top strip are rendered off-screen on Windows from R7, using a synth
 
 ## Improved
 
+- With Dock auto-hide and window overlap both off, PixelPerch now checks whether Windows actually reserved the Dock strip and restores the missing space so maximized apps do not sit behind it.
 - More transparent native Windows glass on the Dock, overflow tray, Island and tool cards, with brighter edges and less tint. This is not Apple's exact refraction.
 - Start and Windows Search can place a dismissal surface above the Dock. The Dock keeps both buttons reachable without taking focus and handles temporary shell-window replacement during either switch direction. Search → Start was confirmed on Windows. Start → Search now checks whether Search actually opened and can retry once if neither focus nor user input changed. Nine logic regressions passed; the follow-up fix still needs a live Start → Search check.
 - The Start logo defaults to clear Windows blues; the accent-color option is still available.

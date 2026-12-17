@@ -72,12 +72,12 @@ pub fn settled(work: RectI, screen: RectI, gone: &[RectI], here: &[RectI]) -> Re
     settled_keeping(work, screen, gone, here, &[])
 }
 
-/// As `settled`, but never freeing what our app bars at `ours` hold:
-/// Windows keeps that strip out of the work area for them.
+/// As `settled`, but keep our app-bar strips even if Explorer accepted
+/// registration without applying the resulting work area, or reset it later.
 pub fn settled_keeping(work: RectI, screen: RectI, gone: &[RectI], here: &[RectI], ours: &[RectI]) -> RectI {
     let still_ours = |w: RectI| ours.iter().all(|o| taken(w, screen, *o).is_none());
     let freed = gone.iter().fold(work, |w, g| reclaimed(w, screen, *g).filter(|n| still_ours(*n)).unwrap_or(w));
-    here.iter().fold(freed, |w, h| taken(w, screen, *h).unwrap_or(w))
+    here.iter().chain(ours).fold(freed, |w, h| taken(w, screen, *h).unwrap_or(w))
 }
 
 /// Where a maximised or snapped window at `r` goes when the work area
@@ -146,7 +146,7 @@ fn changes(gone: &[RectI], here: &[RectI], ours: &[RectI]) -> Vec<(RectI, RectI)
 
 /// While our dock runs: the bars at `gone` (Windows' hidden ones, and
 /// places our docks had) hold nothing, and our docks at `here` their strips;
-/// what our app bars at `ours` hold, Windows keeps for them.
+/// app-bar strips at `ours` are verified and applied if Windows did not.
 /// Returns true when a change was held back by `guard`: try again later.
 pub fn keep(gone: &[RectI], here: &[RectI], ours: &[RectI], guard: &mut Guard, now: u64) -> bool {
     let changes = changes(gone, here, ours);
@@ -221,6 +221,16 @@ mod tests {
         // Another strip of Windows' is freed as ever.
         let both = RectI { left: 60, bottom: 1020, ..SCREEN };
         assert_eq!(settled_keeping(both, SCREEN, &[LEFT], &[], &[BOTTOM]), work);
+    }
+
+    #[test]
+    fn a_registered_app_bar_can_need_the_same_work_area_fallback() {
+        let expected = RectI { bottom: BOTTOM.top, ..SCREEN };
+        assert_eq!(settled_keeping(SCREEN, SCREEN, &[], &[], &[BOTTOM]), expected);
+        let with_side_bar = RectI { left: 90, ..SCREEN };
+        assert_eq!(settled_keeping(with_side_bar, SCREEN, &[], &[], &[BOTTOM]),
+                   RectI { left: 90, ..expected });
+        assert_eq!(settled_keeping(expected, SCREEN, &[BOTTOM], &[], &[]), SCREEN);
     }
 
     #[test]

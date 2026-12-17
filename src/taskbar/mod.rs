@@ -639,8 +639,8 @@ impl Host {
             return;
         }
         let stays = self.cfg.keeps_room();
-        // Windows keeps a staying dock's strip itself; only if it refuses
-        // do we set the work area for that dock (issue #11's flicker).
+        // Prefer native app bars, but also check the actual work area: Explorer
+        // can accept an app bar without applying its strip, or reset it later.
         for b in &mut self.bars {
             b.appbar = appbar::apply(b.hwnd, b.side, b.appbar, stays.then_some(b.area));
         }
